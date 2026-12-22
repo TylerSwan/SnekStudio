@@ -16,6 +16,9 @@ offset_right = 563.0
 offset_right = 531.0
 text = "Mods"
 
+[node name="PopoutButton" parent="WindowTitlePanel" index="1"]
+visible = true
+
 [node name="VBoxContainer3" type="VBoxContainer" parent="." index="2" unique_id=1499199452]
 layout_mode = 0
 offset_right = 569.0
