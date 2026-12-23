@@ -5,6 +5,8 @@ class_name DirAccessWithMods
 static var pack_files_added : PackedStringArray = []
 static var pack_directories_added : PackedStringArray = []
 
+
+
 static func add_zip(zip_path : String):
 	
 	var zr : ZIPReader = ZIPReader.new()

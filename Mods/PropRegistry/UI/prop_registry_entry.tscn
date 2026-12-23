@@ -1,0 +1,69 @@
+[gd_scene format=3 uid="uid://cb4qo824rxidi"]
+
+[ext_resource type="Script" uid="uid://bitjkx2rgsh6s" path="res://Mods/PropRegistry/UI/prop_registry_entry.gd" id="1_vu4pe"]
+[ext_resource type="Texture2D" uid="uid://dnpcg5j6aevfo" path="res://Core/UI/Images/godot/Folder.svg" id="1_ws0oa"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cmrgc"]
+bg_color = Color(0.33333334, 0.33333334, 0.33333334, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="PropRegistryEntry" type="MarginContainer" unique_id=1629194698]
+offset_right = 160.0
+offset_bottom = 31.0
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_bottom = 4
+script = ExtResource("1_vu4pe")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1952169382]
+layout_mode = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="VBoxContainer" unique_id=66232030]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cmrgc")
+
+[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/PanelContainer" unique_id=1421129363]
+layout_mode = 2
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_bottom = 4
+
+[node name="Registry Name Box" type="HBoxContainer" parent="VBoxContainer/PanelContainer/MarginContainer" unique_id=94663474]
+layout_mode = 2
+
+[node name="Field Name" type="Label" parent="VBoxContainer/PanelContainer/MarginContainer/Registry Name Box" unique_id=2132174653]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Prop Name"
+
+[node name="Name Edit" type="LineEdit" parent="VBoxContainer/PanelContainer/MarginContainer/Registry Name Box" unique_id=1096925896]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
+
+[node name="PanelContainer2" type="PanelContainer" parent="VBoxContainer" unique_id=293769530]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cmrgc")
+
+[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/PanelContainer2" unique_id=723544311]
+layout_mode = 2
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_bottom = 4
+
+[node name="File Picker" type="Button" parent="VBoxContainer/PanelContainer2/MarginContainer" unique_id=1659394369]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
+text = "Choose File"
+icon = ExtResource("1_ws0oa")
+
+[connection signal="text_changed" from="VBoxContainer/PanelContainer/MarginContainer/Registry Name Box/Name Edit" to="." method="_on_name_edit_text_changed"]
+[connection signal="button_up" from="VBoxContainer/PanelContainer2/MarginContainer/File Picker" to="." method="_on_file_picker_button_up"]
