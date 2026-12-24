@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://blf3dpl3blet3"]
 
-[ext_resource type="Script" uid="uid://c6k878yt3xm2s" path="res://Mods/PropSockets/UI Components/anim_player_config_menu.gd" id="1_ayvej"]
+[ext_resource type="Script" uid="uid://c6k878yt3xm2s" path="res://Mods/PropSockets/UI Components/Socket Configuration/anim_player_config_menu.gd" id="1_ayvej"]
 
 [node name="Anim Player Config Menu" type="FoldableContainer" unique_id=1468196996]
 anchors_preset = 15

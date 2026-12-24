@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://cpejw3l8154jw"]
 
-[ext_resource type="Script" uid="uid://4q8xrsst62xx" path="res://Mods/PropSockets/UI Components/SocketEntry.gd" id="1_mbttt"]
+[ext_resource type="Script" uid="uid://4q8xrsst62xx" path="res://Mods/PropSockets/UI Components/Socket Configuration/SocketEntry.gd" id="1_mbttt"]
 [ext_resource type="Texture2D" uid="uid://dnpcg5j6aevfo" path="res://Core/UI/Images/godot/Folder.svg" id="2_eyaan"]
 [ext_resource type="Script" uid="uid://gpi80m4xwr8n" path="res://Core/UI/VectorSettingWidget.gd" id="4_m0q1j"]
 

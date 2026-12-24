@@ -4,6 +4,7 @@ class_name PropSockets
 ## responding to keybinds, and removal of props.
 const SOCKET_ENTRY = preload("uid://cpejw3l8154jw")
 
+var prop_registry: Dictionary
 var sockets_ui_vbox: VBoxContainer
 var active_sockets: Array[PropSocket]
 var mapped_keybinds: Array[String]

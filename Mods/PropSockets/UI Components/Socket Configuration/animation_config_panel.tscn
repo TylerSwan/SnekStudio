@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bvsxitalib4b2"]
 
-[ext_resource type="Script" uid="uid://dstkvewuidr1" path="res://Mods/PropSockets/UI Components/animation_config_panel.gd" id="1_s27vs"]
+[ext_resource type="Script" uid="uid://dstkvewuidr1" path="res://Mods/PropSockets/UI Components/Socket Configuration/animation_config_panel.gd" id="1_s27vs"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cmrgc"]
 bg_color = Color(0.32941177, 0.32941177, 0.32941177, 1)
