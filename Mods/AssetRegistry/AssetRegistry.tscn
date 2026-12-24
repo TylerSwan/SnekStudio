@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://du32qt7piq1f1"]
+
+[ext_resource type="Script" uid="uid://cj0e1j5x77chw" path="res://Mods/AssetRegistry/AssetRegistry.gd" id="1_dsofr"]
+
+[node name="AssetRegistry" type="Node3D" unique_id=636954960]
+script = ExtResource("1_dsofr")

@@ -12,8 +12,9 @@ signal entry_changed
 func _spawn_prop_file_dialog():
 	var picker: FileDialog = FileDialog.new()
 	picker.access = FileDialog.ACCESS_FILESYSTEM
+	picker.file_mode = FileDialog.FILE_MODE_OPEN_ANY
 	picker.file_selected.connect(_set_prop_path)
-	picker.file_selected.connect(picker.queue_free.unbind(1))
+	#picker.file_selected.connect(picker.queue_free.unbind(1))
 	picker.add_filter("*.glb, *.gltf, *.fbx, *.zip, *.png, *.jpg, *.svg")
 	add_child(picker)
 	picker.popup_centered()
@@ -21,9 +22,8 @@ func _spawn_prop_file_dialog():
 func _set_prop_path(path: String):
 	prop_path = path
 	if name_edit.text == "":
-		var ext: String = "." + path.get_extension()
-		name_edit.text = path.get_file().trim_suffix(ext)
-	file_picker.text = path.get_file()
+		name_edit.text = path.get_file().get_basename()
+	file_picker.text = path
 	entry_changed.emit()
 
 ## Returns an array["prop_name", "system_prop_path"]

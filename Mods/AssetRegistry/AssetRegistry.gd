@@ -1,5 +1,5 @@
 extends Mod_Base
-class_name PropRegistry
+class_name AssetRegistry
 ## A mod designed to hold quick access references to prop objects and load them
 ## at runtime.
 ##
@@ -25,10 +25,20 @@ func _ready() -> void:
 	#_setup_zip_mount_dir()
 	_settings_window = get_settings_window()
 	
+	var registry_button_box: HBoxContainer = HBoxContainer.new()
+	registry_button_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	registry_button_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	_settings_window.add_child(registry_button_box)
+	
 	var new_group_button: Button = Button.new()
 	new_group_button.text = "New Prop Group"
 	new_group_button.pressed.connect(_add_prop_group)
-	_settings_window.add_child(new_group_button)
+	registry_button_box.add_child(new_group_button)
+	
+	var import_zip_as_group_button: Button = Button.new()
+	import_zip_as_group_button.text = "Import zip file as group"
+	import_zip_as_group_button.button_up.connect(_open_zip_selector)
+	registry_button_box.add_child(import_zip_as_group_button)
 	
 	# NOTE - Mod executes such that "mod_base.get_settings_window()"
 	# doesn't get added as a child when created. This causes problems
@@ -39,47 +49,6 @@ func _ready() -> void:
 	# Retrieves the active mod list and loads all prop objects in the "Objects" folder.
 	get_app().mods.mod_list_changed.connect(_retreive_mod_objects)
 	_retreive_mod_objects()
-	
-	#get_files_in_directory(get_mod_path(), )
-	# Search directories for any prop objects, and load them.
-	#for path_to_list in folders_with_props:
-		## For initial setup, we only care about built in props as no
-		## props can be mounted yet.
-		#if path_to_list.begins_with("res://"):
-			#var filelist = DirAccessWithMods.get_file_list(path_to_list)
-			#var group_dict: Dictionary = {
-					#"GroupName": "Demo Props",
-					#"Entries": [],
-					#}
-			#
-			#for file_name in filelist:
-				#if _is_supported_type(file_name):
-					#var ext: String = file_name.get_extension()
-					#var prop_disp_name: String = file_name.trim_suffix(ext)
-					#var prop_path: String = path_to_list.path_join(file_name)
-					#group_dict["Entries"].append([prop_disp_name, prop_path])
-			#
-			#_add_prop_group(group_dict, false)
-	
-	
-	## HACK - Debug code to ensure prop loading is working.
-	#for entry in _settings_properties[0]["Entries"]:
-		#if entry[1].get_extension() == "svg":
-			#var prop = load_prop_from_path(entry[1])
-			#get_skeleton().add_child(prop)
-
-#func _setup_zip_mount_dir():
-	#var mod_path: String = get_mod_path()
-	#var props_path: String = mod_path.path_join("Props")
-	#
-	#folders_with_props.append(props_path)
-	#
-	## Add a directory with the same path, but relative to the binary. This will
-	## let runtime-loaded files override internal files.
-	#if props_path.begins_with("res://"):
-		#folders_with_props.append(
-			#OS.get_executable_path().get_base_dir().path_join(
-				#props_path.substr(len("res://"))))
 
 ## Creates a registry group and adds it to the UI. If a settings dictionary
 ## is passed, the group will initialize using those settings.
@@ -96,6 +65,41 @@ func _add_prop_group(group_sets: Dictionary = {}, editable: bool = true):
 	prop_group.setup_group_from_sets(group_sets, editable)
 	prop_group.group_changed.connect(_update_group_entries)
 	_update_group_entries()
+
+func _open_zip_selector() -> void:
+	var file_dialog = FileDialog.new()
+	file_dialog.access = FileDialog.ACCESS_FILESYSTEM
+	file_dialog.file_mode = FileDialog.FILE_MODE_OPEN_ANY
+	file_dialog.add_filter("*.zip")
+	file_dialog.file_selected.connect(_make_group_for_zip)
+	add_child(file_dialog)
+	file_dialog.popup_centered()
+
+## Takes a path to a zip file and searches them for any Godot sene files.
+## Found files have an ObjectRegistry entry automatically configured.
+## After parsing the zip files, an ObjectRegistryGroup is created with
+## those files as entries.
+func _make_group_for_zip(zip_path: String):
+	DirAccessWithMods.add_zip(zip_path)
+	var mounted_paths = DirAccessWithMods.generate_mounted_zip_paths(zip_path)
+	
+	var group_dict: Dictionary = {
+		"GroupName": zip_path.get_file().get_basename(), 
+		"Entries": []
+		}
+	
+	for path in mounted_paths:
+		if path.ends_with("scn"):
+			var e_sets: Array
+			var file_name_no_suf: String = path.get_file().get_basename()
+			var trim_index: int = file_name_no_suf.rfind("-")
+			var sub_str: String = file_name_no_suf.substr(trim_index + 1)
+			e_sets.append(sub_str)
+			e_sets.append(path)
+			
+			group_dict["Entries"].append(e_sets)
+	
+	_add_prop_group(group_dict)
 
 ## Clears the existing settings entry then regenerates them from the
 ## registry UI.
@@ -146,8 +150,7 @@ func _retreive_mod_objects():
 				for file_path in files:
 					# Only add allowed file types.
 					if _is_supported_type(file_path):
-						var ext: String = file_path.get_extension()
-						var prop_disp_name: String = file_path.get_file().trim_suffix(ext)
+						var prop_disp_name: String = file_path.get_file().get_basename()
 						group_dict["Entries"].append([prop_disp_name, file_path])
 				
 				# Spawn the group as uneditable.
@@ -262,6 +265,8 @@ func load_prop_from_path(prop_path: String) -> Node:
 		plane_mesh.mesh.material = mat
 		
 		return plane_mesh
+	elif file_ext.ends_with("scn"):
+		return load(prop_path).instantiate()
 	else:
 		push_error("PropRegistry: File type not supported.")
 		return null

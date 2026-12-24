@@ -1,6 +1,0 @@
-[gd_scene format=3 uid="uid://du32qt7piq1f1"]
-
-[ext_resource type="Script" uid="uid://cj0e1j5x77chw" path="res://Mods/PropRegistry/prop_registry.gd" id="1_lbhuo"]
-
-[node name="PropRegistry" type="Node3D" unique_id=1148700549]
-script = ExtResource("1_lbhuo")

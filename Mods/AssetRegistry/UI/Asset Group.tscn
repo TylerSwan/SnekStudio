@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://cl85fj4c62ls3"]
 
-[ext_resource type="Script" uid="uid://dd7vhf3tuutf7" path="res://Mods/PropRegistry/UI/prop_group.gd" id="1_i8jj6"]
+[ext_resource type="Script" uid="uid://dd7vhf3tuutf7" path="res://Mods/AssetRegistry/UI/Asset_Group.gd" id="1_uie7j"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_i8jj6"]
 bg_color = Color(0.33333334, 0.33333334, 0.33333334, 1)
@@ -25,7 +25,7 @@ corner_radius_bottom_left = 4
 [node name="FoldableContainer" type="FoldableContainer" unique_id=809582594]
 offset_right = 1152.0
 offset_bottom = 648.0
-script = ExtResource("1_i8jj6")
+script = ExtResource("1_uie7j")
 
 [node name="Group Vbox" type="VBoxContainer" parent="." unique_id=1519154240]
 layout_mode = 2
@@ -81,7 +81,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "New Entry"
 
-[node name="Spacer" type="Control" parent="Group Vbox/New Entry Vbox" unique_id=804158807]
+[node name="Control" type="Control" parent="Group Vbox/New Entry Vbox" unique_id=804158807]
 layout_mode = 2
 size_flags_horizontal = 3
 
@@ -104,5 +104,4 @@ text = "Delete Group"
 
 [connection signal="text_changed" from="Group Vbox/PanelContainer/MarginContainer/Group Name Box/Group Name Edit" to="." method="_on_group_name_edit_text_changed"]
 [connection signal="button_up" from="Group Vbox/New Entry Vbox/New Entry Panel/MarginContainer/New Entry Button" to="." method="_on_new_entry_button_button_up"]
-[connection signal="button_up" from="Group Vbox/New Entry Vbox/Delete Group Panel/MarginContainer/Delete Group Button" to="." method="_on_new_entry_button_button_up"]
 [connection signal="button_up" from="Group Vbox/New Entry Vbox/Delete Group Panel/MarginContainer/Delete Group Button" to="." method="_on_delete_group_button_button_up"]
