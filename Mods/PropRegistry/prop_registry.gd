@@ -1,7 +1,20 @@
 extends Mod_Base
 class_name PropRegistry
-## Holds a list of user designated file paths that can be polled by other
-## mods.
+## A mod designed to hold quick access references to prop objects and load them
+## at runtime.
+##
+## This class allows for mods to build in their own prop objects or
+## for users to create entries with arbitrary file paths.
+##
+## Currently supports the file types [fbx, gltf, glb, tscn, scn, zip, svg, png, jpg]
+
+## Names exlude the "." as String.get_extension() doesn't return the "." [br]
+## [b]Warning:[/b] The "tscn" and "scn" types are only here for built in and 
+## runtime mounted assets. Do not attempt to import these from outside the
+## project at runtime. 
+const SUPPORTED_FILE_TYPES: Array[String] = [
+	"fbx", "gltf", "glb", "tscn", "scn", "zip", "svg", "png", "jpg"
+]
 
 const PROP_GROUP = preload("uid://cl85fj4c62ls3")
 # List of directories to (attempt to) search for props.
@@ -9,7 +22,7 @@ var folders_with_props: Array[String]
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	_setup_zip_mount_dir()
+	#_setup_zip_mount_dir()
 	_settings_window = get_settings_window()
 	
 	var new_group_button: Button = Button.new()
@@ -23,42 +36,56 @@ func _ready() -> void:
 	# does not wait for added children's ready signals, which this mod needs.
 	await _settings_window.ready
 	
+	# Retrieves the active mod list and loads all prop objects in the "Objects" folder.
+	get_app().mods.mod_list_changed.connect(_retreive_mod_objects)
+	_retreive_mod_objects()
+	
+	#get_files_in_directory(get_mod_path(), )
 	# Search directories for any prop objects, and load them.
-	for path_to_list in folders_with_props:
-		# For initial setup, we only care about built in props as no
-		# props can be mounted yet.
-		if path_to_list.begins_with("res://"):
-			var filelist = DirAccessWithMods.get_file_list(path_to_list)
-			var group_dict: Dictionary = {
-					"GroupName": "Demo Props",
-					"Entries": [],
-					}
-			
-			for file_name in filelist:
-				var prop_disp_name: String = file_name.trim_suffix(".tscn")
-				var prop_path: String = path_to_list.path_join(file_name)
-				group_dict["Entries"].append([prop_disp_name, prop_path])
-			
-			_add_prop_group(group_dict)
+	#for path_to_list in folders_with_props:
+		## For initial setup, we only care about built in props as no
+		## props can be mounted yet.
+		#if path_to_list.begins_with("res://"):
+			#var filelist = DirAccessWithMods.get_file_list(path_to_list)
+			#var group_dict: Dictionary = {
+					#"GroupName": "Demo Props",
+					#"Entries": [],
+					#}
+			#
+			#for file_name in filelist:
+				#if _is_supported_type(file_name):
+					#var ext: String = file_name.get_extension()
+					#var prop_disp_name: String = file_name.trim_suffix(ext)
+					#var prop_path: String = path_to_list.path_join(file_name)
+					#group_dict["Entries"].append([prop_disp_name, prop_path])
+			#
+			#_add_prop_group(group_dict, false)
 	
-	for entry in _settings_properties[0]["Entries"]:
-		if entry[1].get_extension() == "zip":
-			load_prop_from_path(entry[1])
+	
+	## HACK - Debug code to ensure prop loading is working.
+	#for entry in _settings_properties[0]["Entries"]:
+		#if entry[1].get_extension() == "svg":
+			#var prop = load_prop_from_path(entry[1])
+			#get_skeleton().add_child(prop)
 
-func _setup_zip_mount_dir():
-	var mod_path: String = get_mod_path()
-	var props_path: String = mod_path.path_join("Props")
-	
-	folders_with_props.append(props_path)
-	
-	# Add a directory with the same path, but relative to the binary. This will
-	# let runtime-loaded files override internal files.
-	if props_path.begins_with("res://"):
-		folders_with_props.append(
-			OS.get_executable_path().get_base_dir().path_join(
-				props_path.substr(len("res://"))))
+#func _setup_zip_mount_dir():
+	#var mod_path: String = get_mod_path()
+	#var props_path: String = mod_path.path_join("Props")
+	#
+	#folders_with_props.append(props_path)
+	#
+	## Add a directory with the same path, but relative to the binary. This will
+	## let runtime-loaded files override internal files.
+	#if props_path.begins_with("res://"):
+		#folders_with_props.append(
+			#OS.get_executable_path().get_base_dir().path_join(
+				#props_path.substr(len("res://"))))
 
-func _add_prop_group(group_sets: Dictionary = {}):
+## Creates a registry group and adds it to the UI. If a settings dictionary
+## is passed, the group will initialize using those settings.
+## If editable is false, the group will not be renamable, cannot have new entires
+## added by the user, and cannot be deleted.
+func _add_prop_group(group_sets: Dictionary = {}, editable: bool = true):
 	if group_sets == {}:
 		group_sets["GroupName"] = "Group " + str(_settings_window.get_child_count())
 		group_sets["Entries"] = []
@@ -66,18 +93,67 @@ func _add_prop_group(group_sets: Dictionary = {}):
 	var prop_group: PropGroup = PROP_GROUP.instantiate()
 	_settings_window.add_child(prop_group)
 	
-	prop_group.setup_group_from_sets(group_sets)
+	prop_group.setup_group_from_sets(group_sets, editable)
+	prop_group.group_changed.connect(_update_group_entries)
 	_update_group_entries()
 
+## Clears the existing settings entry then regenerates them from the
+## registry UI.
 func _update_group_entries():
 	_settings_properties.clear()
 	
 	for group in _settings_window.find_children("*", "PropGroup", false, false):
-		var group_dict: Dictionary = {"GroupName": group.title, "Entries": []}
-		group_dict["Entries"] = group.get_all_entry_data()
-		_settings_properties.append(group_dict)
+		if not group.is_queued_for_deletion():
+			var group_dict: Dictionary = {"GroupName": group.title, "Entries": []}
+			group_dict["Entries"] = group.get_all_entry_data()
+			_settings_properties.append(group_dict)
 
-## Returns an array containing the names of all groups.
+## Polls every mod to see if it implements any built in objects. Objects must
+## be stored in a folder named "Objects" for this to work.
+func _retreive_mod_objects():
+	# Solves an edge case where the user deleting the Registry mod would
+	# signal that the mods changed, calling this function again.
+	if is_queued_for_deletion():
+		return
+	
+	var loaded_mods: Array[Mod_Base] = get_app().mods.get_active_mods(false)
+	
+	for mod in loaded_mods:
+		# Do not rebuild already loaded props groups.
+		var exists: bool = false
+		var path_check: String = mod.get_mod_path().get_file()
+		for sets in _settings_properties:
+			if sets["GroupName"] == "built_in_" + path_check:
+				exists = true
+		
+		if exists:
+			continue
+		
+		# Load all scene files from this mods file system.
+		var mod_dirs: Array = mod.get_files_in_directory(mod.get_mod_path(), false, true)
+		for dir in mod_dirs:
+			var dir_name: String = dir.get_file()
+			if dir_name.to_lower() == "objects":
+				# Both ".tscn" and ".scn" files end with "scn". So with the way
+				# the suffix filter in get_files_in_directory() works this gets
+				# both types at once.
+				var files: Array = mod.get_files_in_directory(dir, true, false, "scn")
+				
+				# Create a settings dict for the group to be generated.
+				var group_dict: Dictionary = {
+					"GroupName": "built_in_" + mod.get_mod_path().get_file(),
+					"Entries": []}
+				for file_path in files:
+					# Only add allowed file types.
+					if _is_supported_type(file_path):
+						var ext: String = file_path.get_extension()
+						var prop_disp_name: String = file_path.get_file().trim_suffix(ext)
+						group_dict["Entries"].append([prop_disp_name, file_path])
+				
+				# Spawn the group as uneditable.
+				_add_prop_group(group_dict, false)
+
+## Returns an array containing the names of all groups. Useful for filtering.
 func get_group_names() -> Array[String]:
 	var group_names: Array[String] = []
 	for group in _settings_properties:
@@ -90,14 +166,17 @@ func get_group_names() -> Array[String]:
 func get_prop_registry(group_name: String = "") -> Dictionary:
 	var registry: Dictionary = {}
 	
+	# If a group name was passed, only return the registry for that group.
 	if group_name != "":
 		for group in _settings_properties:
 			if group["GroupName"] == group_name:
 				for entry in group["Entries"]:
 					registry[entry[0]] = entry[1]
+	# Return the entire registry.
 	else:
 		for group in _settings_properties:
-			pass
+			for entry in group["Entries"]:
+				registry[entry[0]] = entry[1]
 	
 	return registry
 
@@ -109,10 +188,8 @@ func get_prop_registry(group_name: String = "") -> Dictionary:
 ## as a ".glb" or ."gltf" if having major issues with an ".fbx" file.
 func load_prop_from_path(prop_path: String) -> Node:
 	var file_ext: String = prop_path.get_extension()
-	
+	# Use [GLTFDocument] and [GLTFState] to parse the file into a godot scene.
 	if file_ext == "glb" or file_ext == "gltf":
-		# Process the file into a instantiated scene, then pack it
-		# for consistency as the following code expects a PackedScene.
 		var glb_loader: GLTFDocument = GLTFDocument.new()
 		var glb_state: GLTFState = GLTFState.new()
 		glb_loader.append_from_file(prop_path, glb_state)
@@ -120,36 +197,81 @@ func load_prop_from_path(prop_path: String) -> Node:
 		if scene != null:
 			return scene
 		else:
+			if FileAccess.file_exists(prop_path):
+				push_error("PropRegistry: File exists at destination 
+				but could not be loaded.")
+			else:
+				push_error("PropRegistry: File not found at location.")
 			return null
+	# Use [FBXDocument] and [FBXState] to parse the file into a godot scene.
+	# NOTE - [FBXDocument] is a very unfinished port of [GLTFDocument].
+	# The param names in functions still present as [GLTFDocument]s.
 	elif file_ext == "fbx":
 		var fbx_loader: FBXDocument = FBXDocument.new()
 		var fbx_state: FBXState = FBXState.new()
 		fbx_loader.append_from_file(prop_path, fbx_state)
 		var scene: Node = fbx_loader.generate_scene(fbx_state)
-		return scene
+		if scene != null:
+			return scene
+		else:
+			if FileAccess.file_exists(prop_path):
+				push_error("PropRegistry: .fbx file exists at destination 
+				but could not be loaded.")
+			else:
+				push_error("PropRegistry: File not found at location.")
+			return scene
+	# Uses [DirAccessWithMods].add_zip(zip_path) to mount the zip into the runtime
+	# "res://" directory, then loads the asset from that directory.
 	elif file_ext == "zip":
-		var zip_loader: DirAccessWithMods = DirAccessWithMods.new()
-		zip_loader.add_zip(prop_path)
-		
-		var file_to_load: String = "res://"
-
-		var zr: ZIPReader = ZIPReader.new()
-		zr.open(prop_path)
-		
-		var read_array: Array[String] = []
-		for line in zr.get_files():
-			read_array.append(line)
-			var path_ext: String = line.get_extension()
-			if path_ext == "tscn" or path_ext == "scn":
-				file_to_load += line
-				break
-		
-		var drwm: DirAccessWithMods = DirAccessWithMods.new()
-		drwm.add_zip(prop_path)
-		
-		var scene = ResourceLoader.load(file_to_load)
-		get_skeleton().add_child(scene.instantiate())
-		return scene.instantiate()
-	else:
-		assert(false, "File Type Not Supported Or Bad Pathway.")
+		DirAccessWithMods.add_zip(prop_path)
+		for path in DirAccessWithMods.generate_mounted_zip_paths(prop_path):
+			if path.get_extension() == "scn" or path.get_extension() == "tscn":
+				var scene = ResourceLoader.load(path)
+				return scene.instantiate()
 		return null
+		# NOTE - Leaving this in in case the changes to [DirAccessWithMods]
+		# needs to be reverted.
+		## Initialize with the prefix then append the sub-directory path to the file.
+		#var file_to_load: String = "res://"
+		#var zr: ZIPReader = ZIPReader.new()
+		#zr.open(prop_path)
+		#var read_array: Array[String] = []
+		#for line in zr.get_files():
+			#read_array.append(line)
+			#var path_ext: String = line.get_extension()
+			#if path_ext == "tscn" or path_ext == "scn":
+				#file_to_load += line
+				#zr.close()
+				#break
+		## HACK - Debug code to ensure prop loading works.
+		#var scene = ResourceLoader.load(file_to_load)
+		#get_skeleton().add_child(scene.instantiate())
+		#
+		#return scene.instantiate()
+	# Image files are automatically given a plane mesh
+	elif file_ext == "png" or file_ext == "jpg" or file_ext == "svg":
+		# Convert image into a texture.
+		var tex: Texture2D = ImageTexture.create_from_image(Image.load_from_file(prop_path))
+		var mat: StandardMaterial3D = StandardMaterial3D.new()
+		mat.albedo_texture = tex
+		if file_ext == "png":
+			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		
+		var plane_mesh: MeshInstance3D = MeshInstance3D.new()
+		plane_mesh.mesh = PlaneMesh.new()
+		plane_mesh.mesh.material = mat
+		
+		return plane_mesh
+	else:
+		push_error("PropRegistry: File type not supported.")
+		return null
+
+## Compares the passed file against the array of supported file extensions.
+## Returns true if the extension is found in the array, false if not.
+func _is_supported_type(file_path: String) -> bool:
+	var ext: String = file_path.get_extension()
+	
+	for type in SUPPORTED_FILE_TYPES:
+		if ext == type:
+			return true
+	return false

@@ -2,8 +2,14 @@
 
 [ext_resource type="Script" uid="uid://dd7vhf3tuutf7" path="res://Mods/PropRegistry/UI/prop_group.gd" id="1_i8jj6"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gfumx"]
-bg_color = Color(0.333, 0.333, 0.333, 1)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_i8jj6"]
+bg_color = Color(0.33333334, 0.33333334, 0.33333334, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.75398386, 0.7539839, 0.7539837, 1)
+border_blend = true
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
@@ -23,10 +29,11 @@ script = ExtResource("1_i8jj6")
 
 [node name="Group Vbox" type="VBoxContainer" parent="." unique_id=1519154240]
 layout_mode = 2
+theme_override_constants/separation = 12
 
 [node name="PanelContainer" type="PanelContainer" parent="Group Vbox" unique_id=2031667998]
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_gfumx")
+theme_override_styles/panel = SubResource("StyleBoxFlat_i8jj6")
 
 [node name="MarginContainer" type="MarginContainer" parent="Group Vbox/PanelContainer" unique_id=1621942278]
 layout_mode = 2
@@ -41,44 +48,61 @@ layout_mode = 2
 [node name="Group Name Label" type="Label" parent="Group Vbox/PanelContainer/MarginContainer/Group Name Box" unique_id=738145966]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Group Name"
+text = "Change Group Name"
 
 [node name="Group Name Edit" type="LineEdit" parent="Group Vbox/PanelContainer/MarginContainer/Group Name Box" unique_id=1990389498]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 2.0
+alignment = 1
 
 [node name="Entry Vbox" type="VBoxContainer" parent="Group Vbox" unique_id=638799727]
 layout_mode = 2
+theme_override_constants/separation = 12
 
 [node name="New Entry Vbox" type="HBoxContainer" parent="Group Vbox" unique_id=1837077219]
 layout_mode = 2
 alignment = 1
 
-[node name="Spacer L" type="Control" parent="Group Vbox/New Entry Vbox" unique_id=522982877]
+[node name="New Entry Panel" type="PanelContainer" parent="Group Vbox/New Entry Vbox" unique_id=1040618441]
 layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="PanelContainer" type="PanelContainer" parent="Group Vbox/New Entry Vbox" unique_id=1040618441]
-layout_mode = 2
-size_flags_horizontal = 3
 theme_override_styles/panel = SubResource("StyleBoxFlat_g61ep")
 
-[node name="MarginContainer" type="MarginContainer" parent="Group Vbox/New Entry Vbox/PanelContainer" unique_id=215040956]
+[node name="MarginContainer" type="MarginContainer" parent="Group Vbox/New Entry Vbox/New Entry Panel" unique_id=215040956]
 layout_mode = 2
 theme_override_constants/margin_left = 4
 theme_override_constants/margin_top = 4
 theme_override_constants/margin_right = 4
 theme_override_constants/margin_bottom = 4
 
-[node name="New Entry Button" type="Button" parent="Group Vbox/New Entry Vbox/PanelContainer/MarginContainer" unique_id=1731154277]
+[node name="New Entry Button" type="Button" parent="Group Vbox/New Entry Vbox/New Entry Panel/MarginContainer" unique_id=1731154277]
+custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 size_flags_horizontal = 3
-text = "+"
+text = "New Entry"
 
-[node name="Spacer R" type="Control" parent="Group Vbox/New Entry Vbox" unique_id=1124461102]
+[node name="Spacer" type="Control" parent="Group Vbox/New Entry Vbox" unique_id=804158807]
 layout_mode = 2
 size_flags_horizontal = 3
+
+[node name="Delete Group Panel" type="PanelContainer" parent="Group Vbox/New Entry Vbox" unique_id=1486942474]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_g61ep")
+
+[node name="MarginContainer" type="MarginContainer" parent="Group Vbox/New Entry Vbox/Delete Group Panel" unique_id=363749479]
+layout_mode = 2
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_bottom = 4
+
+[node name="Delete Group Button" type="Button" parent="Group Vbox/New Entry Vbox/Delete Group Panel/MarginContainer" unique_id=2052255871]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Delete Group"
 
 [connection signal="text_changed" from="Group Vbox/PanelContainer/MarginContainer/Group Name Box/Group Name Edit" to="." method="_on_group_name_edit_text_changed"]
-[connection signal="button_up" from="Group Vbox/New Entry Vbox/PanelContainer/MarginContainer/New Entry Button" to="." method="_on_new_entry_button_button_up"]
+[connection signal="button_up" from="Group Vbox/New Entry Vbox/New Entry Panel/MarginContainer/New Entry Button" to="." method="_on_new_entry_button_button_up"]
+[connection signal="button_up" from="Group Vbox/New Entry Vbox/Delete Group Panel/MarginContainer/Delete Group Button" to="." method="_on_new_entry_button_button_up"]
+[connection signal="button_up" from="Group Vbox/New Entry Vbox/Delete Group Panel/MarginContainer/Delete Group Button" to="." method="_on_delete_group_button_button_up"]

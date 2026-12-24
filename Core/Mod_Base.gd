@@ -436,25 +436,26 @@ func get_files_in_directory(
 			dir.list_dir_begin()
 			var file_name = dir.get_next()
 			while file_name != "":
+				# Stash current file then update file_name for the next loop.
+				var current_file = file_name
+				file_name = dir.get_next()
 				
 				# Filter out files or directories.
-				if dir.current_is_dir():
+				if dir.dir_exists(current_file):
 					if not include_dirs:
 						continue
 				else:
 					if not include_files:
 						continue
-
-				var full_path = path_to_list.path_join(file_name)
+				
+				var full_path = path_to_list.path_join(current_file)
 				
 				# Load scene files directly.
 				if len(suffix_filter) == 0:
 					output_list.append(full_path)
 				elif full_path.ends_with(suffix_filter):
 					output_list.append(full_path)
-
-				file_name = dir.get_next()
-
+	
 	return output_list
 
 func get_global_mod_data(key : String) -> Dictionary:

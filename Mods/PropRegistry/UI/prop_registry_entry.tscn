@@ -3,6 +3,19 @@
 [ext_resource type="Script" uid="uid://bitjkx2rgsh6s" path="res://Mods/PropRegistry/UI/prop_registry_entry.gd" id="1_vu4pe"]
 [ext_resource type="Texture2D" uid="uid://dnpcg5j6aevfo" path="res://Core/UI/Images/godot/Folder.svg" id="1_ws0oa"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_f1r1g"]
+bg_color = Color(0.047557704, 0.04755763, 0.047557645, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.75398386, 0.7539839, 0.7539837, 1)
+border_blend = true
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cmrgc"]
 bg_color = Color(0.33333334, 0.33333334, 0.33333334, 1)
 corner_radius_top_left = 4
@@ -10,60 +23,92 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
-[node name="PropRegistryEntry" type="MarginContainer" unique_id=1629194698]
-offset_right = 160.0
-offset_bottom = 31.0
+[node name="PanelContainer" type="PanelContainer" unique_id=97067495]
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 188.0
+offset_bottom = 129.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_f1r1g")
+script = ExtResource("1_vu4pe")
+
+[node name="PropRegistryEntry" type="MarginContainer" parent="." unique_id=1629194698]
+layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/margin_left = 4
 theme_override_constants/margin_top = 4
 theme_override_constants/margin_right = 4
 theme_override_constants/margin_bottom = 4
-script = ExtResource("1_vu4pe")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1952169382]
+[node name="VBoxContainer" type="VBoxContainer" parent="PropRegistryEntry" unique_id=1952169382]
 layout_mode = 2
+theme_override_constants/separation = 4
 
-[node name="PanelContainer" type="PanelContainer" parent="VBoxContainer" unique_id=66232030]
+[node name="PanelContainer" type="PanelContainer" parent="PropRegistryEntry/VBoxContainer" unique_id=66232030]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_cmrgc")
 
-[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/PanelContainer" unique_id=1421129363]
+[node name="MarginContainer" type="MarginContainer" parent="PropRegistryEntry/VBoxContainer/PanelContainer" unique_id=1421129363]
 layout_mode = 2
 theme_override_constants/margin_left = 4
 theme_override_constants/margin_top = 4
 theme_override_constants/margin_right = 4
 theme_override_constants/margin_bottom = 4
 
-[node name="Registry Name Box" type="HBoxContainer" parent="VBoxContainer/PanelContainer/MarginContainer" unique_id=94663474]
+[node name="Registry Name Box" type="HBoxContainer" parent="PropRegistryEntry/VBoxContainer/PanelContainer/MarginContainer" unique_id=94663474]
 layout_mode = 2
+tooltip_text = "Allows you to set a custom name to find this prop. Menus that allow you to pick a prop will display this name.
+If left blank, a name will auto generate as the name of the file without the extension."
 
-[node name="Field Name" type="Label" parent="VBoxContainer/PanelContainer/MarginContainer/Registry Name Box" unique_id=2132174653]
+[node name="Field Name" type="Label" parent="PropRegistryEntry/VBoxContainer/PanelContainer/MarginContainer/Registry Name Box" unique_id=2132174653]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Prop Name"
+text = "Search Name"
 
-[node name="Name Edit" type="LineEdit" parent="VBoxContainer/PanelContainer/MarginContainer/Registry Name Box" unique_id=1096925896]
+[node name="Name Edit" type="LineEdit" parent="PropRegistryEntry/VBoxContainer/PanelContainer/MarginContainer/Registry Name Box" unique_id=1096925896]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 2.0
+placeholder_text = "\"Custom Prop Name\""
+alignment = 1
 
-[node name="PanelContainer2" type="PanelContainer" parent="VBoxContainer" unique_id=293769530]
+[node name="PanelContainer2" type="PanelContainer" parent="PropRegistryEntry/VBoxContainer" unique_id=293769530]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_cmrgc")
 
-[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/PanelContainer2" unique_id=723544311]
+[node name="MarginContainer" type="MarginContainer" parent="PropRegistryEntry/VBoxContainer/PanelContainer2" unique_id=723544311]
 layout_mode = 2
 theme_override_constants/margin_left = 4
 theme_override_constants/margin_top = 4
 theme_override_constants/margin_right = 4
 theme_override_constants/margin_bottom = 4
 
-[node name="File Picker" type="Button" parent="VBoxContainer/PanelContainer2/MarginContainer" unique_id=1659394369]
+[node name="File Picker" type="Button" parent="PropRegistryEntry/VBoxContainer/PanelContainer2/MarginContainer" unique_id=1659394369]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 2.0
 text = "Choose File"
 icon = ExtResource("1_ws0oa")
 
-[connection signal="text_changed" from="VBoxContainer/PanelContainer/MarginContainer/Registry Name Box/Name Edit" to="." method="_on_name_edit_text_changed"]
-[connection signal="button_up" from="VBoxContainer/PanelContainer2/MarginContainer/File Picker" to="." method="_on_file_picker_button_up"]
+[node name="Delete Prop Button" type="PanelContainer" parent="PropRegistryEntry/VBoxContainer" unique_id=2100190672]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cmrgc")
+
+[node name="MarginContainer" type="MarginContainer" parent="PropRegistryEntry/VBoxContainer/Delete Prop Button" unique_id=614582833]
+layout_mode = 2
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_bottom = 4
+
+[node name="Delete Prop" type="Button" parent="PropRegistryEntry/VBoxContainer/Delete Prop Button/MarginContainer" unique_id=1801608289]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
+text = "Delete Entry"
+
+[connection signal="text_changed" from="PropRegistryEntry/VBoxContainer/PanelContainer/MarginContainer/Registry Name Box/Name Edit" to="PropRegistryEntry" method="_on_name_edit_text_changed"]
+[connection signal="text_changed" from="PropRegistryEntry/VBoxContainer/PanelContainer/MarginContainer/Registry Name Box/Name Edit" to="." method="_on_name_edit_text_changed"]
+[connection signal="button_up" from="PropRegistryEntry/VBoxContainer/PanelContainer2/MarginContainer/File Picker" to="PropRegistryEntry" method="_on_file_picker_button_up"]
+[connection signal="button_up" from="PropRegistryEntry/VBoxContainer/PanelContainer2/MarginContainer/File Picker" to="." method="_on_file_picker_button_up"]
+[connection signal="button_up" from="PropRegistryEntry/VBoxContainer/Delete Prop Button/MarginContainer/Delete Prop" to="PropRegistryEntry" method="_on_delete_prop_button_up"]
+[connection signal="button_up" from="PropRegistryEntry/VBoxContainer/Delete Prop Button/MarginContainer/Delete Prop" to="." method="_on_delete_prop_button_up"]
