@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://djoyliknml5ig"]
 
-[ext_resource type="Script" uid="uid://c8r6jih23jsis" path="res://Mods/AssetRegistry/Objects/dummy_prop.gd" id="1_s65ux"]
+[ext_resource type="Script" uid="uid://c8r6jih23jsis" path="res://Mods/AssetRegistry/Assets/dummy_prop.gd" id="1_s65ux"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_f1r1g"]
 albedo_color = Color(0, 0.6107988, 0.61093825, 1)

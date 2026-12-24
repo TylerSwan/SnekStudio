@@ -3,8 +3,8 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c7rj1ti62mfgg"
-path.s3tc="res://.godot/imported/Test_Icon.svg-76d962a5956ee081bc1b0727c5c8ea6e.s3tc.ctex"
-path.etc2="res://.godot/imported/Test_Icon.svg-76d962a5956ee081bc1b0727c5c8ea6e.etc2.ctex"
+path.s3tc="res://.godot/imported/Test_Icon.svg-4b84f5cf0a868276a285e5f678c425c5.s3tc.ctex"
+path.etc2="res://.godot/imported/Test_Icon.svg-4b84f5cf0a868276a285e5f678c425c5.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://Mods/AssetRegistry/Objects/Test_Icon.svg"
-dest_files=["res://.godot/imported/Test_Icon.svg-76d962a5956ee081bc1b0727c5c8ea6e.s3tc.ctex", "res://.godot/imported/Test_Icon.svg-76d962a5956ee081bc1b0727c5c8ea6e.etc2.ctex"]
+source_file="res://Mods/AssetRegistry/Assets/Test_Icon.svg"
+dest_files=["res://.godot/imported/Test_Icon.svg-4b84f5cf0a868276a285e5f678c425c5.s3tc.ctex", "res://.godot/imported/Test_Icon.svg-4b84f5cf0a868276a285e5f678c425c5.etc2.ctex"]
 
 [params]
 

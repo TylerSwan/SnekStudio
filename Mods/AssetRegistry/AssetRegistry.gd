@@ -137,7 +137,9 @@ func _retreive_mod_assets():
 		var mod_dirs: Array = mod.get_files_in_directory(mod.get_mod_path(), false, true)
 		for dir in mod_dirs:
 			var dir_name: String = dir.get_file()
-			if dir_name.to_lower() == "objects":
+			# FIXME - "objects" is here to accomodate legacy mods, but ideally
+			# if things align around this in the future, we can remove "objects"
+			if dir_name.to_lower() == "objects" or dir_name.to_lower() == "assets":
 				# Both ".tscn" and ".scn" files end with "scn". So with the way
 				# the suffix filter in get_files_in_directory() works this gets
 				# both types at once.
