@@ -1,10 +1,10 @@
 extends FoldableContainer
-class_name PropGroup
+class_name AssetGroup
 ## A class for the UI container that holds Registry entries. This class
-## exists for the purpose of grouping props for easy sorting as prop object
+## exists for the purpose of grouping assets for easy sorting as asset object
 ## counts can easily scale to large numbers.
 
-const PROP_REGISTRY_ENTRY = preload("uid://cb4qo824rxidi")
+const ASSET_REGISTRY_ENTRY = preload("uid://cb4qo824rxidi")
 @onready var entry_vbox: VBoxContainer = $"Group Vbox/Entry Vbox"
 @onready var group_name_edit: LineEdit = $"Group Vbox/PanelContainer/MarginContainer/Group Name Box/Group Name Edit"
 @onready var new_entry_button: Button = $"Group Vbox/New Entry Vbox/New Entry Panel/MarginContainer/New Entry Button"
@@ -42,7 +42,7 @@ func setup_group_from_sets(group_sets: Dictionary, editable: bool = true):
 ## the entry will configure itself, otherwise it will load blank.
 ## If editable is false, Entry renaming and file selection will be disabled.
 func _add_entry_box(entry_sets: Array = [], editable: bool = true):
-	var entry: PropRegistryEntry = PROP_REGISTRY_ENTRY.instantiate()
+	var entry: AssetRegistryEntry = ASSET_REGISTRY_ENTRY.instantiate()
 	entry_vbox.add_child(entry)
 	
 	if entry_sets != []:

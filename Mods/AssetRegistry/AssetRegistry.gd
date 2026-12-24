@@ -1,9 +1,9 @@
 extends Mod_Base
 class_name AssetRegistry
-## A mod designed to hold quick access references to prop objects and load them
+## A mod designed to hold quick access references to asset objects and load them
 ## at runtime.
 ##
-## This class allows for mods to build in their own prop objects or
+## This class allows for mods to build in their own asset objects or
 ## for users to create entries with arbitrary file paths.
 ##
 ## Currently supports the file types [fbx, gltf, glb, tscn, scn, zip, svg, png, jpg]
@@ -16,9 +16,9 @@ const SUPPORTED_FILE_TYPES: Array[String] = [
 	"fbx", "gltf", "glb", "tscn", "scn", "zip", "svg", "png", "jpg"
 ]
 
-const PROP_GROUP = preload("uid://cl85fj4c62ls3")
-# List of directories to (attempt to) search for props.
-var folders_with_props: Array[String]
+const ASSET_GROUP = preload("uid://cl85fj4c62ls3")
+# List of directories to (attempt to) search for assets.
+var folders_with_assets: Array[String]
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -31,8 +31,8 @@ func _ready() -> void:
 	_settings_window.add_child(registry_button_box)
 	
 	var new_group_button: Button = Button.new()
-	new_group_button.text = "New Prop Group"
-	new_group_button.pressed.connect(_add_prop_group)
+	new_group_button.text = "New Asset Group"
+	new_group_button.pressed.connect(_add_asset_group)
 	registry_button_box.add_child(new_group_button)
 	
 	var import_zip_as_group_button: Button = Button.new()
@@ -46,24 +46,24 @@ func _ready() -> void:
 	# does not wait for added children's ready signals, which this mod needs.
 	await _settings_window.ready
 	
-	# Retrieves the active mod list and loads all prop objects in the "Objects" folder.
-	get_app().mods.mod_list_changed.connect(_retreive_mod_objects)
-	_retreive_mod_objects()
+	# Retrieves the active mod list and loads all asset objects in the "Objects" folder.
+	get_app().mods.mod_list_changed.connect(_retreive_mod_assets)
+	_retreive_mod_assets()
 
 ## Creates a registry group and adds it to the UI. If a settings dictionary
 ## is passed, the group will initialize using those settings.
 ## If editable is false, the group will not be renamable, cannot have new entires
 ## added by the user, and cannot be deleted.
-func _add_prop_group(group_sets: Dictionary = {}, editable: bool = true):
+func _add_asset_group(group_sets: Dictionary = {}, editable: bool = true):
 	if group_sets == {}:
 		group_sets["GroupName"] = "Group " + str(_settings_window.get_child_count())
 		group_sets["Entries"] = []
 	
-	var prop_group: PropGroup = PROP_GROUP.instantiate()
-	_settings_window.add_child(prop_group)
+	var asset_group: AssetGroup = ASSET_GROUP.instantiate()
+	_settings_window.add_child(asset_group)
 	
-	prop_group.setup_group_from_sets(group_sets, editable)
-	prop_group.group_changed.connect(_update_group_entries)
+	asset_group.setup_group_from_sets(group_sets, editable)
+	asset_group.group_changed.connect(_update_group_entries)
 	_update_group_entries()
 
 func _open_zip_selector() -> void:
@@ -99,14 +99,14 @@ func _make_group_for_zip(zip_path: String):
 			
 			group_dict["Entries"].append(e_sets)
 	
-	_add_prop_group(group_dict)
+	_add_asset_group(group_dict)
 
 ## Clears the existing settings entry then regenerates them from the
 ## registry UI.
 func _update_group_entries():
 	_settings_properties.clear()
 	
-	for group in _settings_window.find_children("*", "PropGroup", false, false):
+	for group in _settings_window.find_children("*", "AssetGroup", false, false):
 		if not group.is_queued_for_deletion():
 			var group_dict: Dictionary = {"GroupName": group.title, "Entries": []}
 			group_dict["Entries"] = group.get_all_entry_data()
@@ -114,7 +114,7 @@ func _update_group_entries():
 
 ## Polls every mod to see if it implements any built in objects. Objects must
 ## be stored in a folder named "Objects" for this to work.
-func _retreive_mod_objects():
+func _retreive_mod_assets():
 	# Solves an edge case where the user deleting the Registry mod would
 	# signal that the mods changed, calling this function again.
 	if is_queued_for_deletion():
@@ -123,7 +123,7 @@ func _retreive_mod_objects():
 	var loaded_mods: Array[Mod_Base] = get_app().mods.get_active_mods(false)
 	
 	for mod in loaded_mods:
-		# Do not rebuild already loaded props groups.
+		# Do not rebuild already loaded assets groups.
 		var exists: bool = false
 		var path_check: String = mod.get_mod_path().get_file()
 		for sets in _settings_properties:
@@ -150,11 +150,11 @@ func _retreive_mod_objects():
 				for file_path in files:
 					# Only add allowed file types.
 					if _is_supported_type(file_path):
-						var prop_disp_name: String = file_path.get_file().get_basename()
-						group_dict["Entries"].append([prop_disp_name, file_path])
+						var asset_disp_name: String = file_path.get_file().get_basename()
+						group_dict["Entries"].append([asset_disp_name, file_path])
 				
 				# Spawn the group as uneditable.
-				_add_prop_group(group_dict, false)
+				_add_asset_group(group_dict, false)
 
 ## Returns an array containing the names of all groups. Useful for filtering.
 func get_group_names() -> Array[String]:
@@ -163,10 +163,10 @@ func get_group_names() -> Array[String]:
 		group_names.append(group["GroupName"])
 	return group_names
 
-## Returns all registered props by default in a dictionary formatted as
-## {"UserPropName": "system_file_path"}. If a group_name is passed, this
-## instead returns only props registered under that group name.
-func get_prop_registry(group_name: String = "") -> Dictionary:
+## Returns all registered assets by default in a dictionary formatted as
+## {"UserAssetName": "system_file_path"}. If a group_name is passed, this
+## instead returns only assets registered under that group name.
+func get_asset_registry(group_name: String = "") -> Dictionary:
 	var registry: Dictionary = {}
 	
 	# If a group name was passed, only return the registry for that group.
@@ -189,22 +189,22 @@ func get_prop_registry(group_name: String = "") -> Dictionary:
 ##
 ## ".fbx" is the least reliable as it is the least supported by Godot. Try re-exporting
 ## as a ".glb" or ."gltf" if having major issues with an ".fbx" file.
-func load_prop_from_path(prop_path: String) -> Node:
-	var file_ext: String = prop_path.get_extension()
+func load_asset_from_path(asset_path: String) -> Node:
+	var file_ext: String = asset_path.get_extension()
 	# Use [GLTFDocument] and [GLTFState] to parse the file into a godot scene.
 	if file_ext == "glb" or file_ext == "gltf":
 		var glb_loader: GLTFDocument = GLTFDocument.new()
 		var glb_state: GLTFState = GLTFState.new()
-		glb_loader.append_from_file(prop_path, glb_state)
+		glb_loader.append_from_file(asset_path, glb_state)
 		var scene: Node = glb_loader.generate_scene(glb_state)
 		if scene != null:
 			return scene
 		else:
-			if FileAccess.file_exists(prop_path):
-				push_error("PropRegistry: File exists at destination 
+			if FileAccess.file_exists(asset_path):
+				push_error("AssetRegistry: File exists at destination 
 				but could not be loaded.")
 			else:
-				push_error("PropRegistry: File not found at location.")
+				push_error("AssetRegistry: File not found at location.")
 			return null
 	# Use [FBXDocument] and [FBXState] to parse the file into a godot scene.
 	# NOTE - [FBXDocument] is a very unfinished port of [GLTFDocument].
@@ -212,22 +212,22 @@ func load_prop_from_path(prop_path: String) -> Node:
 	elif file_ext == "fbx":
 		var fbx_loader: FBXDocument = FBXDocument.new()
 		var fbx_state: FBXState = FBXState.new()
-		fbx_loader.append_from_file(prop_path, fbx_state)
+		fbx_loader.append_from_file(asset_path, fbx_state)
 		var scene: Node = fbx_loader.generate_scene(fbx_state)
 		if scene != null:
 			return scene
 		else:
-			if FileAccess.file_exists(prop_path):
-				push_error("PropRegistry: .fbx file exists at destination 
+			if FileAccess.file_exists(asset_path):
+				push_error("AssetRegistry: .fbx file exists at destination 
 				but could not be loaded.")
 			else:
-				push_error("PropRegistry: File not found at location.")
+				push_error("AssetRegistry: File not found at location.")
 			return scene
 	# Uses [DirAccessWithMods].add_zip(zip_path) to mount the zip into the runtime
 	# "res://" directory, then loads the asset from that directory.
 	elif file_ext == "zip":
-		DirAccessWithMods.add_zip(prop_path)
-		for path in DirAccessWithMods.generate_mounted_zip_paths(prop_path):
+		DirAccessWithMods.add_zip(asset_path)
+		for path in DirAccessWithMods.generate_mounted_zip_paths(asset_path):
 			if path.get_extension() == "scn" or path.get_extension() == "tscn":
 				var scene = ResourceLoader.load(path)
 				return scene.instantiate()
@@ -237,7 +237,7 @@ func load_prop_from_path(prop_path: String) -> Node:
 		## Initialize with the prefix then append the sub-directory path to the file.
 		#var file_to_load: String = "res://"
 		#var zr: ZIPReader = ZIPReader.new()
-		#zr.open(prop_path)
+		#zr.open(asset_path)
 		#var read_array: Array[String] = []
 		#for line in zr.get_files():
 			#read_array.append(line)
@@ -246,7 +246,7 @@ func load_prop_from_path(prop_path: String) -> Node:
 				#file_to_load += line
 				#zr.close()
 				#break
-		## HACK - Debug code to ensure prop loading works.
+		## HACK - Debug code to ensure asset loading works.
 		#var scene = ResourceLoader.load(file_to_load)
 		#get_skeleton().add_child(scene.instantiate())
 		#
@@ -254,7 +254,7 @@ func load_prop_from_path(prop_path: String) -> Node:
 	# Image files are automatically given a plane mesh
 	elif file_ext == "png" or file_ext == "jpg" or file_ext == "svg":
 		# Convert image into a texture.
-		var tex: Texture2D = ImageTexture.create_from_image(Image.load_from_file(prop_path))
+		var tex: Texture2D = ImageTexture.create_from_image(Image.load_from_file(asset_path))
 		var mat: StandardMaterial3D = StandardMaterial3D.new()
 		mat.albedo_texture = tex
 		if file_ext == "png":
@@ -266,9 +266,9 @@ func load_prop_from_path(prop_path: String) -> Node:
 		
 		return plane_mesh
 	elif file_ext.ends_with("scn"):
-		return load(prop_path).instantiate()
+		return load(asset_path).instantiate()
 	else:
-		push_error("PropRegistry: File type not supported.")
+		push_error("AssetRegistry: File type not supported.")
 		return null
 
 ## Compares the passed file against the array of supported file extensions.
