@@ -6,24 +6,36 @@ static var pack_files_added : PackedStringArray = []
 static var pack_directories_added : PackedStringArray = []
 
 static func add_zip(zip_path : String):
+	var zip_paths: Array[String] = generate_mounted_zip_paths(zip_path)
 	
-	var zr : ZIPReader = ZIPReader.new()
-	if zr.open(zip_path) != OK:
-		push_error("Bad zip file: ", zip_path)
+	if zip_paths == []:
 		return
 	
 	# Add all files to our manifest.
-	var zip_files = zr.get_files()
-	for filename_in_zip in zip_files:
-		var full_resource_path : String = "res://".path_join(filename_in_zip)
-		var dir_path : String = full_resource_path.get_base_dir()
-		pack_files_added.append(full_resource_path)
+	for mounted_path in zip_paths:
+		var dir_path : String = zip_path.get_base_dir()
+		pack_files_added.append(mounted_path)
 		
 		if not dir_path in pack_directories_added:
 			pack_directories_added.append(dir_path)
-		
 	
 	ProjectSettings.load_resource_pack(zip_path, true)
+
+## Takes the file paths from a .zip file and generates a formatted path
+## to where the assets from that .zip will be mounted. Returns [] if the zip
+## fails to load.
+static func generate_mounted_zip_paths(zip_path: String) -> Array[String]:
+	var zr : ZIPReader = ZIPReader.new()
+	if zr.open(zip_path) != OK:
+		push_error("Bad zip file: ", zip_path)
+		return []
+	
+	var ret_zip_paths: Array[String] = []
+	var zip_files = zr.get_files()
+	for filename_in_zip in zip_files:
+		var full_resource_path : String = "res://".path_join(filename_in_zip)
+		ret_zip_paths.append(full_resource_path)
+	return ret_zip_paths
 
 static func get_file_list(path):
 
