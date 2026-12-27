@@ -20,8 +20,18 @@ const ASSET_GROUP = preload("uid://cl85fj4c62ls3")
 # List of directories to (attempt to) search for assets.
 var folders_with_assets: Array[String]
 
+static var instance: AssetRegistry
+
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	# Singleton pattern for quick access. There should never bee multiple copies
+	# of this mod.
+	if instance == null:
+		instance = self
+	else:
+		get_app().mods.remove_mod(self)
+		queue_free()
+	
 	#_setup_zip_mount_dir()
 	_settings_window = get_settings_window()
 	
