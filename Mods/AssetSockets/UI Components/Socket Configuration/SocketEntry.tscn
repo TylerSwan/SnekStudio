@@ -1,0 +1,275 @@
+[gd_scene format=3 uid="uid://cpejw3l8154jw"]
+
+[ext_resource type="Script" uid="uid://4q8xrsst62xx" path="res://Mods/AssetSockets/UI Components/Socket Configuration/SocketEntry.gd" id="1_mbttt"]
+[ext_resource type="Script" uid="uid://gpi80m4xwr8n" path="res://Core/UI/VectorSettingWidget.gd" id="4_m0q1j"]
+
+[node name="FoldableContainer" type="FoldableContainer" unique_id=811596773]
+offset_right = 362.0
+offset_bottom = 175.0
+title = "Blank Socket"
+script = ExtResource("1_mbttt")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1517136365]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Name Box" type="HBoxContainer" parent="VBoxContainer" unique_id=1666954709]
+layout_mode = 2
+
+[node name="Name Label" type="Label" parent="VBoxContainer/Name Box" unique_id=576961000]
+layout_mode = 2
+text = "Name: "
+
+[node name="Name Edit" type="LineEdit" parent="VBoxContainer/Name Box" unique_id=964227281]
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Blank Socket"
+
+[node name="HSeparator" type="HSeparator" parent="VBoxContainer" unique_id=838962789]
+layout_mode = 2
+
+[node name="Bone Target" type="HBoxContainer" parent="VBoxContainer" unique_id=792581847]
+layout_mode = 2
+
+[node name="Bone Target Label" type="Label" parent="VBoxContainer/Bone Target" unique_id=1385019798]
+layout_mode = 2
+text = "Bone Target"
+
+[node name="Bone Options" type="OptionButton" parent="VBoxContainer/Bone Target" unique_id=751104372]
+layout_mode = 2
+size_flags_horizontal = 3
+selected = 0
+item_count = 1
+popup/item_0/text = "No Bone"
+popup/item_0/id = 0
+
+[node name="HSeparator2" type="HSeparator" parent="VBoxContainer" unique_id=126546761]
+layout_mode = 2
+
+[node name="Keybind Selection" type="HBoxContainer" parent="VBoxContainer" unique_id=19813]
+layout_mode = 2
+
+[node name="Keybind Label" type="Label" parent="VBoxContainer/Keybind Selection" unique_id=1481053005]
+layout_mode = 2
+text = "Keybind       "
+
+[node name="Keybind Options" type="OptionButton" parent="VBoxContainer/Keybind Selection" unique_id=569746390]
+layout_mode = 2
+size_flags_horizontal = 3
+selected = 0
+item_count = 1
+popup/item_0/text = "No Keybind"
+popup/item_0/id = 0
+
+[node name="HSeparator7" type="HSeparator" parent="VBoxContainer" unique_id=1834542876]
+layout_mode = 2
+
+[node name="Asset Selector" type="VBoxContainer" parent="VBoxContainer" unique_id=1429621627]
+layout_mode = 2
+
+[node name="Group Filter Box" type="HBoxContainer" parent="VBoxContainer/Asset Selector" unique_id=39524348]
+layout_mode = 2
+
+[node name="Prop Label" type="Label" parent="VBoxContainer/Asset Selector/Group Filter Box" unique_id=1225564453]
+layout_mode = 2
+text = "Group Filter"
+
+[node name="Group Filter Options" type="OptionButton" parent="VBoxContainer/Asset Selector/Group Filter Box" unique_id=1169412076]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+selected = 0
+item_count = 1
+popup/item_0/text = "No Filter"
+popup/item_0/id = 0
+
+[node name="Asset Selector Button Box" type="HBoxContainer" parent="VBoxContainer/Asset Selector" unique_id=2019266567]
+layout_mode = 2
+
+[node name="Prop Label" type="Label" parent="VBoxContainer/Asset Selector/Asset Selector Button Box" unique_id=2074049444]
+layout_mode = 2
+text = "Props            "
+
+[node name="Asset Options" type="OptionButton" parent="VBoxContainer/Asset Selector/Asset Selector Button Box" unique_id=1219344145]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+selected = 0
+item_count = 1
+popup/item_0/text = "No Asset"
+popup/item_0/id = 0
+
+[node name="HSeparator3" type="HSeparator" parent="VBoxContainer" unique_id=495947100]
+layout_mode = 2
+
+[node name="Position Offset Box" type="HBoxContainer" parent="VBoxContainer" unique_id=658020053]
+layout_mode = 2
+
+[node name="Position Label" type="Label" parent="VBoxContainer/Position Offset Box" unique_id=242931404]
+layout_mode = 2
+text = "Transform"
+
+[node name="Position Vector Widget" type="HBoxContainer" parent="VBoxContainer/Position Offset Box" unique_id=1933749152]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 2
+script = ExtResource("4_m0q1j")
+metadata/_custom_type_script = "uid://gpi80m4xwr8n"
+
+[node name="SpinBox0" type="SpinBox" parent="VBoxContainer/Position Offset Box/Position Vector Widget" unique_id=699270527]
+layout_mode = 2
+min_value = -10.0
+max_value = 10.0
+step = 0.01
+prefix = "X"
+
+[node name="SpinBox1" type="SpinBox" parent="VBoxContainer/Position Offset Box/Position Vector Widget" unique_id=1732416522]
+layout_mode = 2
+min_value = -10.0
+max_value = 10.0
+step = 0.01
+prefix = "Y"
+
+[node name="SpinBox2" type="SpinBox" parent="VBoxContainer/Position Offset Box/Position Vector Widget" unique_id=1829325994]
+layout_mode = 2
+min_value = -10.0
+max_value = 10.0
+step = 0.01
+prefix = "Z"
+
+[node name="HSeparator4" type="HSeparator" parent="VBoxContainer" unique_id=588923277]
+layout_mode = 2
+
+[node name="Rotation Offset Box" type="HBoxContainer" parent="VBoxContainer" unique_id=1448845326]
+layout_mode = 2
+
+[node name="Rotation Label" type="Label" parent="VBoxContainer/Rotation Offset Box" unique_id=484620572]
+layout_mode = 2
+text = "Rotation"
+
+[node name="Rotation Vector Widget" type="HBoxContainer" parent="VBoxContainer/Rotation Offset Box" unique_id=581012281]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 2
+script = ExtResource("4_m0q1j")
+metadata/_custom_type_script = "uid://gpi80m4xwr8n"
+
+[node name="SpinBox0" type="SpinBox" parent="VBoxContainer/Rotation Offset Box/Rotation Vector Widget" unique_id=587662302]
+layout_mode = 2
+min_value = -359.0
+max_value = 359.0
+step = 0.01
+prefix = "X"
+
+[node name="SpinBox1" type="SpinBox" parent="VBoxContainer/Rotation Offset Box/Rotation Vector Widget" unique_id=1095767997]
+layout_mode = 2
+min_value = -359.0
+max_value = 359.0
+step = 0.01
+prefix = "Y"
+
+[node name="SpinBox2" type="SpinBox" parent="VBoxContainer/Rotation Offset Box/Rotation Vector Widget" unique_id=1408305996]
+layout_mode = 2
+min_value = -359.0
+max_value = 359.0
+step = 0.01
+prefix = "Z"
+
+[node name="HSeparator5" type="HSeparator" parent="VBoxContainer" unique_id=1481864865]
+layout_mode = 2
+
+[node name="Scale Offset Box" type="HBoxContainer" parent="VBoxContainer" unique_id=2114498461]
+layout_mode = 2
+
+[node name="Scale Label" type="Label" parent="VBoxContainer/Scale Offset Box" unique_id=1237766502]
+layout_mode = 2
+text = "Scale"
+
+[node name="Scale Vector Widget" type="HBoxContainer" parent="VBoxContainer/Scale Offset Box" unique_id=1659287822]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 2
+script = ExtResource("4_m0q1j")
+metadata/_custom_type_script = "uid://gpi80m4xwr8n"
+
+[node name="SpinBox0" type="SpinBox" parent="VBoxContainer/Scale Offset Box/Scale Vector Widget" unique_id=292259902]
+layout_mode = 2
+min_value = 0.01
+max_value = 10.0
+step = 0.01
+value = 1.0
+prefix = "X"
+
+[node name="SpinBox1" type="SpinBox" parent="VBoxContainer/Scale Offset Box/Scale Vector Widget" unique_id=1499863653]
+layout_mode = 2
+min_value = 0.01
+max_value = 10.0
+step = 0.01
+value = 1.0
+prefix = "Y"
+
+[node name="SpinBox2" type="SpinBox" parent="VBoxContainer/Scale Offset Box/Scale Vector Widget" unique_id=697332082]
+layout_mode = 2
+min_value = 0.01
+max_value = 10.0
+step = 0.01
+value = 1.0
+prefix = "Z"
+
+[node name="HSeparator6" type="HSeparator" parent="VBoxContainer" unique_id=384166367]
+layout_mode = 2
+
+[node name="Prop Visible" type="CheckBox" parent="VBoxContainer" unique_id=1963346683]
+layout_mode = 2
+tooltip_text = "Preview the prop while editing."
+text = "Prop Visible"
+
+[node name="HSeparator8" type="HSeparator" parent="VBoxContainer" unique_id=1091547121]
+layout_mode = 2
+
+[node name="Advanced Prop Settings" type="FoldableContainer" parent="VBoxContainer" unique_id=642266849]
+layout_mode = 2
+tooltip_text = "Settings for configuring your prop to respond to events such as keybinds, twitch alerts, facial expressions, etc."
+folded = true
+title = "Advanced Prop Settings"
+
+[node name="VBoxContainer" type="VBoxContainer" parent="VBoxContainer/Advanced Prop Settings" unique_id=1120494439]
+visible = false
+layout_mode = 2
+
+[node name="Animation Configuration" type="FoldableContainer" parent="VBoxContainer/Advanced Prop Settings/VBoxContainer" unique_id=626644137]
+layout_mode = 2
+folded = true
+title = "Animation Settings"
+
+[node name="Script Configuration" type="FoldableContainer" parent="VBoxContainer/Advanced Prop Settings/VBoxContainer" unique_id=1053130194]
+layout_mode = 2
+folded = true
+title = "Script Settings"
+
+[node name="Delete Box" type="VBoxContainer" parent="VBoxContainer" unique_id=1038118350]
+layout_mode = 2
+
+[node name="Delete Label" type="Label" parent="VBoxContainer/Delete Box" unique_id=1576820528]
+layout_mode = 2
+text = "Delete Socket"
+horizontal_alignment = 1
+
+[node name="Delete Socket Button" type="Button" parent="VBoxContainer/Delete Box" unique_id=1862110423]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[connection signal="text_changed" from="VBoxContainer/Name Box/Name Edit" to="." method="_on_name_edit_text_changed"]
+[connection signal="button_down" from="VBoxContainer/Bone Target/Bone Options" to="." method="_on_bone_options_button_down"]
+[connection signal="item_selected" from="VBoxContainer/Bone Target/Bone Options" to="." method="_on_bone_options_item_selected"]
+[connection signal="button_down" from="VBoxContainer/Keybind Selection/Keybind Options" to="." method="_on_keybind_options_button_down"]
+[connection signal="item_selected" from="VBoxContainer/Keybind Selection/Keybind Options" to="." method="_on_keybind_options_item_selected"]
+[connection signal="button_down" from="VBoxContainer/Asset Selector/Group Filter Box/Group Filter Options" to="." method="_on_group_filter_options_button_down"]
+[connection signal="item_selected" from="VBoxContainer/Asset Selector/Group Filter Box/Group Filter Options" to="." method="_on_group_filter_options_item_selected"]
+[connection signal="button_down" from="VBoxContainer/Asset Selector/Asset Selector Button Box/Asset Options" to="." method="_on_asset_options_button_down"]
+[connection signal="item_selected" from="VBoxContainer/Asset Selector/Asset Selector Button Box/Asset Options" to="." method="_on_asset_options_item_selected"]
+[connection signal="value_changed" from="VBoxContainer/Position Offset Box/Position Vector Widget" to="." method="_on_position_vector_widget_value_changed"]
+[connection signal="value_changed" from="VBoxContainer/Rotation Offset Box/Rotation Vector Widget" to="." method="_on_rotation_vector_widget_value_changed"]
+[connection signal="value_changed" from="VBoxContainer/Scale Offset Box/Scale Vector Widget" to="." method="_on_scale_vector_widget_value_changed"]
+[connection signal="button_up" from="VBoxContainer/Prop Visible" to="." method="_on_prop_visible_button_up"]
+[connection signal="button_up" from="VBoxContainer/Delete Box/Delete Socket Button" to="." method="_on_delete_socket_button_button_up"]

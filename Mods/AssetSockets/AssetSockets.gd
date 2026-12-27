@@ -1,12 +1,12 @@
 extends Mod_Base
-class_name PropSockets
+class_name AssetSockets
 ## Handles the saving, loading, instantiating, configuration, 
 ## responding to keybinds, and removal of props.
 const SOCKET_ENTRY = preload("uid://cpejw3l8154jw")
 
 var prop_registry: Dictionary
 var sockets_ui_vbox: VBoxContainer
-var active_sockets: Array[PropSocket]
+var active_sockets: Array[AssetSocket]
 var mapped_keybinds: Array[String]
 
 func _ready() -> void:
@@ -17,9 +17,7 @@ func _ready() -> void:
 	new_socket_button.button_up.connect(_create_socket_entry)
 	_settings_window.add_child(new_socket_button)
 	
-	# HACK - This is a workaround to create a button that is always
-	# ontop of the UI. Ideally this is replaced by a built in way to create
-	# an always ontop item.
+	# Create a sub_scroll so the "new socket" button is always on top.
 	var sockets_scroll: ScrollContainer = ScrollContainer.new()
 	sockets_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sockets_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -40,7 +38,6 @@ func _create_socket_entry(settings: Dictionary = {}):
 	var entry_box: SocketEntry = SOCKET_ENTRY.instantiate()
 	entry_box.skeleton = get_skeleton() # Settings need to know about model bones
 	entry_box.socket_modified.connect(_update_socket_settings)
-	entry_box.delete_socket.connect(_delete_socket)
 	sockets_ui_vbox.add_child(entry_box)
 	
 	# If we were passed any settings, populate them.
@@ -66,12 +63,16 @@ func _delete_socket(sock_name: String):
 func _update_socket_settings():
 	_settings_properties.clear()
 	
-	for i in sockets_ui_vbox.get_children():
-		_settings_properties.append(i.get_socket_settings())
+	for socket in sockets_ui_vbox.get_children():
+		# Skip any sockets waiting to be freed.
+		if socket.is_queued_for_deletion():
+			continue
+		_settings_properties.append(socket.get_socket_settings())
 	
 	# Sort enforce alphabetical sort so socket UI doesn't change.
 	_settings_properties.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		return a["Name"].naturalnocasecmp_to(b["Name"]) < 0)
+		return a[SocketEntry.setting_keys.VISIBLE].naturalnocasecmp_to(
+			SocketEntry.setting_keys.VISIBLE) < 0)
 	
 	# Allows the preview prop button in the settings window to spawn the prop.
 	_update_sockets()
@@ -82,65 +83,72 @@ func _get_settings_idx_by_name(sock_name: String) -> int:
 	var setts: Dictionary = {}
 	
 	for settings in _settings_properties:
-		if settings["Name"] == sock_name:
+		if settings[SocketEntry.setting_keys.NAME] == sock_name:
 			setts = settings
 			break
 	
 	return _settings_properties.find(setts)
 
 ## Searches the active_sockets array for an entry with a matching name.
-## If found, returns it's index. Failure returns -1
-func _get_socket_idx_by_name(sock_name: String) -> int:
+## Returns the socket if found, returns null otherwise.
+func _get_socket(sock_name: String) -> AssetSocket:
 	for socket in active_sockets:
 		if socket.name == sock_name:
-			return active_sockets.find(socket)
-	return -1
+			return socket
+	return null
 
-## Used to ensure all sockets update the same way every time.
+## Checks if any registered sockets don't exist and creates them if so.
+## After, run through all props and check if they are visible or not.
+## NOTE - [SocketsEntry] objects do not need to be updated as they are
+## the source of all settings updates. [AssetSockets] do need updating however.
 func _update_sockets():
+	for sock_sets in _settings_properties:
+		var socket: AssetSocket = _get_socket(sock_sets[SocketEntry.setting_keys.NAME])
+		# Only spawn a socket if it doesn't already exist
+		if socket == null:
+			_spawn_sockets(sock_sets)
+		else:
+			socket.parse_socket_settings(sock_sets)
 	_check_prop_visibility()
 
-## Spawns a [PropSocket] node and attatches it to the matching bone stored
+## Spawns a [AssetSocket] node and attatches it to the matching bone stored
 ## in sock_sets.
-func _spawn_socket_with_prop(sock_sets: Dictionary):
-	var p_sock: PropSocket = PropSocket.new()
+func _spawn_sockets(sock_sets: Dictionary):
+	var p_sock: AssetSocket = AssetSocket.new()
 	var model_skeleton: Skeleton3D = get_skeleton()
 	model_skeleton.add_child(p_sock)
-	
-	# If the prop successfuly loads,
-	if p_sock.apply_socket_settings(sock_sets) != null:
-		active_sockets.append(p_sock)
-	else:
-		p_sock.queue_free()
-		push_error("Failed to load prop, socket was not created.")
+	active_sockets.append(p_sock)
+	p_sock.parse_socket_settings(sock_sets)
+
 
 ## Checks all socket settings and evaluates if any need to be spawned.
 ## If any existing sockets should no longer exist, they are removed.
 func _check_prop_visibility():
 	for settings in _settings_properties:
 		# If this socket should be visible
-		if settings["Visible"]:
-			# If the index is greater than -1, the socket exists.
-			if _get_socket_idx_by_name(settings["Name"]) >= 0:
+		if settings[SocketEntry.setting_keys.VISIBLE]:
+			var a_sock: AssetSocket = _get_socket(
+				settings[SocketEntry.setting_keys.NAME])
+			if a_sock == null:
 				# Skip to the next loop
 				continue
 			
-			_spawn_socket_with_prop(settings)
+			a_sock.load_asset(settings[SocketEntry.setting_keys.ASSET_NAME])
 		# If the socket should no longer be visible
 		else:
-			var sock_idx: int = _get_socket_idx_by_name(settings["Name"])
-			
-			# If sock_idx isn't -1, the socket exists.
-			if sock_idx >= 0:
-				_delete_socket(settings["Name"])
+			var a_sock: AssetSocket = _get_socket(
+				settings[SocketEntry.setting_keys.NAME])
+			if a_sock != null:
+				a_sock.unload_asset()
 				break
 
 func _handle_global_mod_message(_key : String, _values : Dictionary):
 	# Ignore messages that aren't from the Keybinds mod for Socket Toggling.
 	if _key == "KeybindsActionPressed": # String is copied from Keybinds.gd
 		for settings in _settings_properties:
-			if settings["ToggleKeybind"] == _values["action"]:
-				settings["Visible"] = !settings["Visible"]
+			if settings[SocketEntry.setting_keys.TOGGLE_KEYBIND] == _values["action"]:
+				settings[SocketEntry.setting_keys.VISIBLE] = !settings[
+					SocketEntry.setting_keys.VISIBLE]
 				_update_sockets()
 				break
 		

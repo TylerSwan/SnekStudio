@@ -1,5 +1,5 @@
 extends BoneAttachment3D
-class_name PropSocket
+class_name AssetSocket
 ## The parent node for all props. This is designed to be flexible and
 ## agnostic about the props type and capabilities.
 ##
@@ -10,65 +10,37 @@ class_name PropSocket
 ## [PropSockets] mod itself as it is responsible for tracking socket creation
 ## and deletion.
 
-var _settings: Dictionary
 var event_binds: Array[Dictionary]
 
-func apply_socket_settings(sock_sets: Dictionary) -> Node3D:
-	_settings = sock_sets
-	bone_idx = sock_sets["BoneTarget"]
-	name = sock_sets["Name"]
+func parse_socket_settings(sock_sets: Dictionary):
+	bone_idx = sock_sets[SocketEntry.setting_keys.BONE_TARGET]
+	name = sock_sets[SocketEntry.setting_keys.NAME]
 	
-	var prop: Node3D = load_prop()
-	
-	_apply_user_config(prop)
-	_update_prop_transform()
-	
-	if prop != null:
-		return self
-	else:
-		return null
+	# If the socket should be vislbe and doesn't already have a prop loaded.
+	if sock_sets[SocketEntry.setting_keys.VISIBLE]:
+		if get_child_count() == 0:
+			load_asset(sock_sets[SocketEntry.setting_keys.ASSET_NAME])
+		
+		_update_asset_transform()
+		_apply_anim_config(null)
 
 ## Modifies the prop scene transform as the [PropSocket] itself
 ## is constantly overridden by the Skeleton3D
-func _update_prop_transform():
+func _update_asset_transform():
 	get_child(0).position = _settings["Position"]
 	get_child(0).rotation = _settings["Rotation"]
 	get_child(0).scale = _settings["Scale"]
 
 ## Attempts to load the passed prop. Returns true if successful.
-func load_prop() -> Node:
-	var path: String = _settings["PropPath"]
-	var file_ext: String = path.get_extension()
-	var scene_to_load: Variant # Variant because the root node's type is not certain.
-	
-	if file_ext == "glb" or file_ext == "gltf":
-		# Process the file into a instantiated scene, then pack it
-		# for consistency as the following code expects a PackedScene.
-		var glb_loader: GLTFDocument = GLTFDocument.new()
-		var glb_state: GLTFState = GLTFState.new()
-		glb_loader.append_from_file(path, glb_state)
-		scene_to_load = glb_loader.generate_scene(glb_state,)
-	elif file_ext == "fbx":
-		pass
-	elif file_ext == "pck":
-		pass
-	else:
-		assert(false, "File Type Not Supported Or Bad Pathway.")
-	
-	if scene_to_load != null:
-		add_child(scene_to_load)
-		
-		return scene_to_load
-	else:
-		push_error("Prop could not be loaded.")
-		
-		# Free the socket as it is not needed without a working prop.
-		queue_free()
-		return null
+func load_asset(asset_registry_name: String):
+	pass
 
-func _apply_user_config(prop_scene: Node3D):
+func unload_asset():
+	get_child(0).queue_free()
+
+func _apply_anim_config(prop_scene: Node3D):
 	var prop_anim_players: Array = find_children("*", "AnimationPlayer", true, false)
-	for anim_player_sets in _settings["AnimPlayers"]:
+	for anim_player_sets in _settings[SocketEntry.setting_keys.ANIM_PLAYERS]:
 		for anim_player in prop_anim_players:
 			if anim_player_sets["Name"] == anim_player["Name"]:
 				anim_player = anim_player as AnimationPlayer
@@ -82,6 +54,7 @@ func _apply_user_config(prop_scene: Node3D):
 					}
 					event_binds.append(event_bind_entry)
 				break
+
 
 func handle_event_messages(key: String, values: Dictionary):
 	# TODO - Evaluate the event_binds for a matching event trigger

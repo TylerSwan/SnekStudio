@@ -191,7 +191,7 @@ func get_asset_registry(group_name: String = "") -> Dictionary:
 ##
 ## ".fbx" is the least reliable as it is the least supported by Godot. Try re-exporting
 ## as a ".glb" or ."gltf" if having major issues with an ".fbx" file.
-func load_asset_from_path(asset_path: String) -> Node:
+static func load_asset_from_path(asset_path: String) -> Node:
 	var file_ext: String = asset_path.get_extension()
 	# Use [GLTFDocument] and [GLTFState] to parse the file into a godot scene.
 	if file_ext == "glb" or file_ext == "gltf":

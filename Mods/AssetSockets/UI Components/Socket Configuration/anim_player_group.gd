@@ -1,5 +1,5 @@
 extends FoldableContainer
-class_name AnimPlayerConfigMenu
+class_name AnimPlayerGroup
 
 const ANIMATION_CONFIG_PANEL = preload("uid://bvsxitalib4b2")
 @onready var menu_vbox: VBoxContainer = $"MarginContainer/Menu Vbox"
@@ -9,7 +9,7 @@ signal anim_player_changed
 
 func setup_animator_menu(animator: Dictionary):
 	anim_player_dict = animator
-	title = anim_player_dict["Name"]
+	title = anim_player_dict[AnimConfigPanel.setting_keys.ANIM_NAME]
 	
 	for anim_name in anim_player_dict["AnimEventPairs"]:
 		var is_autoplay: bool = false
@@ -29,28 +29,21 @@ func _add_animation_panel(anim_name: String, event_name: String, autoplay: bool)
 	new_panel.config_changed.connect(_process_config_change)
 
 func _process_config_change():
-	var current_configs: Array[AnimConfigPanel.AnimConfig] = _get_panel_configs()
-	_clean_up_ui(current_configs)
+	var current_configs: Array[Dictionary] = _get_panel_configs()
+	_update_autoplay_ui(current_configs)
 	_update_animator_dict(current_configs)
 
-func _get_panel_configs() -> Array[AnimConfigPanel.AnimConfig]:
-	var configs: Array[AnimConfigPanel.AnimConfig] 
-	
+func _get_panel_configs() -> Array[Dictionary]:
+	var configs: Array[Dictionary] 
 	for child in menu_vbox.get_children():
-		var panel: AnimConfigPanel = child as AnimConfigPanel
-		configs.append(panel.get_config())
-	
+		configs.append(child.get_config())
 	return configs
 
-func _clean_up_ui(current_configs: Array[AnimConfigPanel.AnimConfig]):
-	# Cache settings before resetting every panels autoplay checkbox.
-	# This prevents multiple animations from trying to autoplay and cleans
-	# up the UI.
+func _update_autoplay_ui(current_configs: Array[Dictionary]):
+	# Prevents multiple animations from trying to be the autoplay anim.
 	for child in menu_vbox.get_children():
-		var panel: AnimConfigPanel = child as AnimConfigPanel
-		current_configs.append(panel.get_config())
 		# Surpress signal so no new configs are generated.
-		panel.autoplay_checkbox.set_pressed_no_signal(false)
+		child.autoplay_checkbox.set_pressed_no_signal(false)
 	
 	for i in menu_vbox.get_child_count():
 		var panel: AnimConfigPanel = menu_vbox.get_child(i) as AnimConfigPanel
@@ -59,7 +52,7 @@ func _clean_up_ui(current_configs: Array[AnimConfigPanel.AnimConfig]):
 				panel.autoplay_checkbox.set_pressed_no_signal(config.autoplay)
 				break
 
-func _update_animator_dict(current_configs: Array[AnimConfigPanel.AnimConfig]):
+func _update_animator_dict(current_configs: Array[Dictionary]):
 	for a_name in anim_player_dict["AnimEventPairs"].keys():
 		for config in current_configs:
 			if a_name == config.anim_name:

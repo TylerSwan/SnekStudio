@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://d0kov1ejhpjfe"]
 
-[ext_resource type="Script" uid="uid://q41y2r53a0ik" path="res://Mods/PropSockets/PropSockets.gd" id="1_tw3sl"]
+[ext_resource type="Script" uid="uid://q41y2r53a0ik" path="res://Mods/AssetSockets/AssetSockets.gd" id="1_tw3sl"]
 
 [node name="PropSockets" type="Node3D" unique_id=1483891708]
 script = ExtResource("1_tw3sl")
