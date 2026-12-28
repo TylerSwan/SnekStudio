@@ -11,22 +11,18 @@ enum setting_keys {
 	AUTOPLAY,
 	EVENT_NAME,
 }
-# Used to track which panel config last claimed ownership of the autoplay slot.
-var is_newest_autoplay: bool = false 
 signal config_changed
+# Emits the name of the new autoplay selection. [AnimPlayerGroup] catches this signal
+# and toggles all of the autoplay selections in response.
+signal autoplay_changed(name: String)
 
-## Returns an array of this panels config in [AnimName, Autoplay, EventName] format.
-func get_config() -> Dictionary:
-	var anim_config: Dictionary = {}
-	anim_config[setting_keys.ANIM_NAME] = anim_name_display.text
+## Returns an [AnimationConfig] Object with the anim_name, event_name, and autoplay bool.
+func get_config() -> AnimationConfig:
+	var anim_config: AnimationConfig = AnimationConfig.new()
+	anim_config.anim_name = anim_name_display.text
+	anim_config.event_name = event_line_edit.text
+	anim_config.autoplay = autoplay_checkbox.button_pressed
 	
-	if is_newest_autoplay:
-		anim_config[setting_keys.AUTOPLAY] = true
-		is_newest_autoplay = false
-	else:
-		anim_config[setting_keys.AUTOPLAY] = false
-	
-	anim_config[setting_keys.EVENT_NAME] = event_line_edit.text
 	return anim_config
 
 func _on_event_line_edit_text_changed(_new_text: String) -> void:
@@ -35,12 +31,12 @@ func _on_event_line_edit_text_changed(_new_text: String) -> void:
 func _on_autoplay_checkbox_toggled(toggled_on: bool) -> void:
 	# Setting this value when toggled off wouldn't make sense.
 	if toggled_on:
-		is_newest_autoplay = true
+		autoplay_changed.emit(anim_name_display.text)
 	config_changed.emit()
 
-## Used to enforce structure over a generic [Dictionary] in parsing configs 
-## due to the bucket brigade style settings management this mods UI uses.
-class AnimConfig:
+## Contians the configuration data for a single animation. Used to simplify
+## tracking what data lives where compared to a generic dictionary.
+class AnimationConfig:
 	var anim_name: String
-	var autoplay: bool
 	var event_name: String
+	var autoplay: bool

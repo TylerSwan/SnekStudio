@@ -37,12 +37,12 @@ func _ready() -> void:
 func _create_socket_entry(settings: Dictionary = {}):
 	var entry_box: SocketEntry = SOCKET_ENTRY.instantiate()
 	entry_box.skeleton = get_skeleton() # Settings need to know about model bones
-	entry_box.socket_modified.connect(_update_socket_settings)
+	entry_box.socket_modified.connect(_update_socket_entry_settings)
 	sockets_ui_vbox.add_child(entry_box)
 	
 	# If we were passed any settings, populate them.
 	if settings != {}:
-		entry_box.parse_socket_settings(settings)
+		entry_box.parse_socket_entry_settings(settings)
 	# Otherwise, generate a new settings entry
 	else:
 		_settings_properties.append(entry_box.get_socket_settings())
@@ -60,14 +60,14 @@ func _delete_socket(sock_name: String):
 ## Whenever the settings are changed, nuke the existing settings
 ## and rebuild them from scratch as whatever is in the UI is the new truth. [br]
 ## This only runs while editing settings so it shouldn't affect performance.
-func _update_socket_settings():
+func _update_socket_entry_settings():
 	_settings_properties.clear()
 	
-	for socket in sockets_ui_vbox.get_children():
+	for socket_entry in sockets_ui_vbox.get_children():
 		# Skip any sockets waiting to be freed.
-		if socket.is_queued_for_deletion():
+		if socket_entry.is_queued_for_deletion():
 			continue
-		_settings_properties.append(socket.get_socket_settings())
+		_settings_properties.append(socket_entry.get_socket_settings())
 	
 	# Sort enforce alphabetical sort so socket UI doesn't change.
 	_settings_properties.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
@@ -120,7 +120,6 @@ func _spawn_sockets(sock_sets: Dictionary):
 	active_sockets.append(p_sock)
 	p_sock.parse_socket_settings(sock_sets)
 
-
 ## Checks all socket settings and evaluates if any need to be spawned.
 ## If any existing sockets should no longer exist, they are removed.
 func _check_prop_visibility():
@@ -133,7 +132,7 @@ func _check_prop_visibility():
 				# Skip to the next loop
 				continue
 			
-			a_sock.load_asset(settings[SocketEntry.setting_keys.ASSET_NAME])
+			a_sock.load_asset(settings)
 		# If the socket should no longer be visible
 		else:
 			var a_sock: AssetSocket = _get_socket(

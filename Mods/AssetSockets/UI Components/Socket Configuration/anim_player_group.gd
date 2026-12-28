@@ -4,18 +4,22 @@ class_name AnimPlayerGroup
 const ANIMATION_CONFIG_PANEL = preload("uid://bvsxitalib4b2")
 @onready var menu_vbox: VBoxContainer = $"MarginContainer/Menu Vbox"
 
-var anim_player_dict: Dictionary
 signal anim_player_changed
 
-func setup_animator_menu(animator: Dictionary):
-	anim_player_dict = animator
-	title = anim_player_dict[AnimConfigPanel.setting_keys.ANIM_NAME]
+enum setting_keys {
+	PLAYER_NAME,
+	ANIM_EVENT_PAIRS,
+	AUTOPLAY,
+}
+
+func load_animator_menu(config: Config):
+	title = config.animator_name
 	
-	for anim_name in anim_player_dict["AnimEventPairs"]:
+	for anim in config.event_pairs:
 		var is_autoplay: bool = false
-		var a_name: String = anim_name
-		var e_name: String = anim_player_dict["AnimEventPairs"][anim_name]
-		if anim_player_dict["Autoplay"] == a_name:
+		var a_name: String = anim
+		var e_name: String = config.event_pairs[a_name]
+		if config.autoplay_name == a_name:
 			is_autoplay = true
 		
 		_add_animation_panel(a_name, e_name, is_autoplay)
@@ -24,43 +28,47 @@ func _add_animation_panel(anim_name: String, event_name: String, autoplay: bool)
 	var new_panel: AnimConfigPanel = ANIMATION_CONFIG_PANEL.instantiate()
 	menu_vbox.add_child(new_panel)
 	new_panel.anim_name_display.text = anim_name
+	new_panel.event_line_edit.set_block_signals(true)
 	new_panel.event_line_edit.text = event_name
+	new_panel.event_line_edit.set_block_signals(false)
 	new_panel.autoplay_checkbox.set_pressed_no_signal(autoplay)
-	new_panel.config_changed.connect(_process_config_change)
+	new_panel.config_changed.connect(anim_player_changed.emit)
+	new_panel.autoplay_changed.connect(_update_autoplay_ui)
 
-func _process_config_change():
-	var current_configs: Array[Dictionary] = _get_panel_configs()
-	_update_autoplay_ui(current_configs)
-	_update_animator_dict(current_configs)
-
-func _get_panel_configs() -> Array[Dictionary]:
-	var configs: Array[Dictionary] 
+func _get_panel_configs() -> Array[AnimConfigPanel.AnimationConfig]:
+	var configs: Array[AnimConfigPanel.AnimationConfig] 
 	for child in menu_vbox.get_children():
 		configs.append(child.get_config())
 	return configs
 
-func _update_autoplay_ui(current_configs: Array[Dictionary]):
+## Handles toggling the autoplay checkbox on each panel to refelect the change.
+func _update_autoplay_ui(new_autoplay: String):
 	# Prevents multiple animations from trying to be the autoplay anim.
 	for child in menu_vbox.get_children():
 		# Surpress signal so no new configs are generated.
-		child.autoplay_checkbox.set_pressed_no_signal(false)
-	
-	for i in menu_vbox.get_child_count():
-		var panel: AnimConfigPanel = menu_vbox.get_child(i) as AnimConfigPanel
-		for config in current_configs:
-			if config.anim_name == panel.anim_name_display.text:
-				panel.autoplay_checkbox.set_pressed_no_signal(config.autoplay)
-				break
+		if child.get_config().anim_name == new_autoplay:
+			child.autoplay_checkbox.set_pressed_no_signal(true)
+		else:
+			child.autoplay_checkbox.set_pressed_no_signal(false)
 
-func _update_animator_dict(current_configs: Array[Dictionary]):
-	for a_name in anim_player_dict["AnimEventPairs"].keys():
-		for config in current_configs:
-			if a_name == config.anim_name:
-				# Anim names cannot change through this interface, only the event names.
-				anim_player_dict["AnimEventPairs"][a_name] =  config.event_name
-				
-				if config.autoplay:
-					anim_player_dict["Autoplay"] = a_name
+func get_group_config() -> Config:
+	var anim_configs: Array[AnimConfigPanel.AnimationConfig] = _get_panel_configs()
+	var group_config: Config = Config.new()
+	group_config.animator_name = title
 	
-	# Signals [SocketEntry] to gather updated configuration info.
-	anim_player_changed.emit()
+	for config in anim_configs:
+		var a_name: String = config.anim_name
+		var e_name: String = config.event_name
+		
+		group_config.event_pairs[a_name] = e_name
+		
+		# Set the autoplay target by name.
+		if config.autoplay:
+			group_config.autoplay_name = a_name
+	
+	return group_config
+
+class Config:
+	var animator_name: String
+	var autoplay_name: String
+	var event_pairs: Dictionary

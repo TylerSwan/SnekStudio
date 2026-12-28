@@ -18,41 +18,59 @@ func parse_socket_settings(sock_sets: Dictionary):
 	
 	# If the socket should be vislbe and doesn't already have a prop loaded.
 	if sock_sets[SocketEntry.setting_keys.VISIBLE]:
-		if get_child_count() == 0:
-			load_asset(sock_sets[SocketEntry.setting_keys.ASSET_NAME])
+		load_asset(sock_sets)
 		
-		_update_asset_transform()
-		_apply_anim_config(null)
-
-## Modifies the prop scene transform as the [PropSocket] itself
-## is constantly overridden by the Skeleton3D
-func _update_asset_transform():
-	get_child(0).position = _settings["Position"]
-	get_child(0).rotation = _settings["Rotation"]
-	get_child(0).scale = _settings["Scale"]
+		get_child(0).position = sock_sets[SocketEntry.setting_keys.POSITION]
+		get_child(0).rotation = sock_sets[SocketEntry.setting_keys.ROTATION]
+		get_child(0).scale = sock_sets[SocketEntry.setting_keys.SCALE]
 
 ## Attempts to load the passed prop. Returns true if successful.
-func load_asset(asset_registry_name: String):
-	pass
+func load_asset(sock_sets: Dictionary):
+	# Don't spawn anything if we already have an asset loaded
+	if get_child_count() > 0:
+		return
+	
+	var asset_name: String = sock_sets[SocketEntry.setting_keys.ASSET_NAME]
+	var path = AssetRegistry.instance.get_asset_registry()[asset_name]
+	var scene: Node = AssetRegistry.instance.load_asset_from_path(path)
+	add_child(scene)
+	_apply_anim_config(sock_sets)
+	
 
 func unload_asset():
+	# If we don't have an asset to free, do nothing.
+	if get_child_count() == 0:
+		return
+	
 	get_child(0).queue_free()
 
-func _apply_anim_config(prop_scene: Node3D):
-	var prop_anim_players: Array = find_children("*", "AnimationPlayer", true, false)
-	for anim_player_sets in _settings[SocketEntry.setting_keys.ANIM_PLAYERS]:
-		for anim_player in prop_anim_players:
-			if anim_player_sets["Name"] == anim_player["Name"]:
-				anim_player = anim_player as AnimationPlayer
-				anim_player.autoplay = anim_player_sets["Autoplay"]
+func _apply_anim_config(sock_sets: Dictionary):
+	# Can't apply an animation config with no prop.
+	if get_child_count() == 0:
+		return
+	
+	# Fetch all AnimationPlayer nodes from the loaded props childern.
+	var asset_anim_players: Array = find_children("*", "AnimationPlayer", true, false)
+	# Compare every saved config to every loaded AnimationPlayer node.
+	for anim_player_sets in sock_sets[SocketEntry.setting_keys.ANIM_PLAYERS]:
+		for anim_player in asset_anim_players:
+			if anim_player_sets["AnimatorName"] == anim_player.name:
+				# Apply configuration to the matching AnimationPlayer node.
+				anim_player.autoplay = anim_player_sets["AutoplayName"]
+				# NOTE - Short of editing the PackedScene file, this is the only way
+				# to apply the user config.
+				anim_player.play(anim_player.autoplay)
 				
 				for animation in anim_player_sets["AnimEventPairs"]:
 					var event_bind_entry: Dictionary = {
-					"AnimPlayerName": anim_player_sets["Name"],
+					"AnimatorName": anim_player.name,
 					"AnimName": animation,
-					"EventName": anim_player_sets[animation]
+					"EventName": anim_player_sets["AnimEventPairs"][animation]
 					}
 					event_binds.append(event_bind_entry)
+				
+				# Once an AnimationPlayer has it's matching config applied,
+				# move on to the next setting entry.
 				break
 
 
