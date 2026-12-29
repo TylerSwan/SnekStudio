@@ -16,9 +16,10 @@ class_name SocketEntry
 @onready var asset_options: OptionButton = $"VBoxContainer/Asset Selector/Asset Selector Button Box/Asset Options"
 
 # Hidden dropdown menu for when the user selects a prop that requires additional config.
-@onready var advanced_prop_settings: FoldableContainer = $"VBoxContainer/Advanced Prop Settings"
+@onready var advanced_asset_settings: FoldableContainer = $"VBoxContainer/Advanced Prop Settings"
 @onready var animation_configuration: FoldableContainer = $"VBoxContainer/Advanced Prop Settings/VBoxContainer/Animation Configuration"
 @onready var script_configuration: FoldableContainer = $"VBoxContainer/Advanced Prop Settings/VBoxContainer/Script Configuration"
+@onready var script_menu_vbox: VBoxContainer = $"VBoxContainer/Advanced Prop Settings/VBoxContainer/Script Configuration/MarginContainer/ScriptMenuVbox"
 
 # Position Widget
 @onready var position_vector_widget: VectorSettingWidget = $"VBoxContainer/Position Offset Box/Position Vector Widget"
@@ -35,6 +36,7 @@ class_name SocketEntry
 
 # Configuration for readability is too much, so I prebuilt it.
 const ANIM_PLAYER_GROUP = preload("uid://blf3dpl3blet3")
+const METHOD_CONFIG_MENU = preload("uid://duydbtrc2d6yu")
 
 # Tracks created anim_player windows.
 var anim_player_menus: Array[AnimPlayerGroup]
@@ -130,8 +132,13 @@ func _populate_registry_asset_options():
 		asset_options.add_item(asset, asset_options.item_count)
 
 func _populate_anim_configs(sock_sets: Dictionary):
+	# Item 0 is "No Asset" signifying there is no asset to get anims from.
+	if asset_options.selected == 0:
+		return
+	
 	for entry in anim_player_menus:
 		entry.queue_free()
+	anim_player_menus.clear()
 	
 	# If the settings have a non empty entry for AnimationPlayers
 	if sock_sets.get_or_add(setting_keys.ANIM_PLAYERS, []) != []:
@@ -164,6 +171,52 @@ func _populate_anim_configs(sock_sets: Dictionary):
 				anim_player_menus.append(anim_config_menu)
 				anim_config_menu.load_animator_menu(animator_config)
 				anim_config_menu.anim_player_changed.connect(socket_modified.emit)
+	advanced_asset_settings.show()
+
+func _populate_script_configs(sock_sets: Dictionary):
+	# Item 0 is "No Asset" signifying there is no asset to load.
+	if asset_options.selected == 0:
+		return
+	
+	# Rebuild the menu from scratch using the saved settings.
+	for entry in script_menu_vbox.get_children():
+		entry.queue_free()
+	
+	var methods: Array[Dictionary] = _get_asset_methods()
+	var duplicate_methods: Array[Dictionary] = []
+	
+	# Build a list of duplicate methods
+	for method in methods:
+		for setts in sock_sets.get_or_add("ScriptConfigs", []):
+			if setts["MethodName"] == method["name"]:
+				duplicate_methods.append(method)
+				break
+	
+	# Clear method list of all duplicates
+	for dupe in duplicate_methods:
+		methods.erase(dupe)
+	
+	# Load a menu entry for each old method.
+	for setts in sock_sets.get_or_add("ScriptConfigs", []):
+		var method_menu: MethodConfigMenu = METHOD_CONFIG_MENU.instantiate()
+		method_menu.entry_modified.connect(socket_modified.emit)
+		script_menu_vbox.add_child(method_menu)
+		method_menu.setup_menu(setts)
+	
+	# Create a blank entry for each new method.
+	for new in methods:
+		var new_setts: Dictionary = {
+			"MethodName": new["name"],
+			"EventIDX": -1,
+			"KeybindName": "",
+			"Args": new["args"]
+		}
+		var method_menu: MethodConfigMenu = METHOD_CONFIG_MENU.instantiate()
+		method_menu.entry_modified.connect(socket_modified.emit)
+		script_menu_vbox.add_child(method_menu)
+		method_menu.setup_menu(new_setts)
+	
+	advanced_asset_settings.show()
 
 func _get_asset_anim_players() -> Array[AnimationPlayer]:
 	var path = AssetRegistry.instance.get_asset_registry()[
@@ -172,9 +225,28 @@ func _get_asset_anim_players() -> Array[AnimationPlayer]:
 	
 	return scene.find_children("*", "AnimationPlayer", true, false) as Array[AnimationPlayer]
 
+func _get_asset_methods() -> Array[Dictionary]:
+	var path = AssetRegistry.instance.get_asset_registry()[
+		asset_options.get_item_text(asset_options.selected)]
+	var scene: Node = AssetRegistry.instance.load_asset_from_path(path)
+	
+	var return_list: Array[Dictionary] = []
+	
+	var script: GDScript = scene.get_script()
+	if script != null:
+		for method in script.get_script_method_list():
+			# Filter out private methods. This handles _ready, _process,
+			# _input, any connected signals, and lets the user designate
+			# functions to not appear.
+			if not method["name"].begins_with("_"):
+				return_list.append(method)
+		return return_list
+	
+	return []
+
 ## Returns a dictionary containing the settings for this object in
 ## a custom format. 
-func get_socket_settings() -> Dictionary:
+func get_settings() -> Dictionary:
 	var set_dict: Dictionary = {}
 	
 	set_dict[setting_keys.NAME] = name_edit.text + SOCKET_SUFFIX
@@ -192,6 +264,18 @@ func get_socket_settings() -> Dictionary:
 			"AutoplayName": animator_config.autoplay_name
 		}
 		set_dict[setting_keys.ANIM_PLAYERS].append(animator_dict)
+	
+	var configs: Array = []
+	for i in script_menu_vbox.get_children():
+		var conf: MethodConfigMenu.MethodConfig = i.get_config()
+		var method_dict = {
+			"MethodName": conf.method_name,
+			"EventTrigger": conf.event_trigger, 
+			"KeybindName": conf.keybind_trigger,
+			"Args": conf.param_values
+			}
+		configs.append(method_dict)
+	set_dict["ScriptConfigs"] = configs
 	
 	# NOTE - Keybinds.gd sends input events with the prefix already trimmed
 	set_dict[setting_keys.TOGGLE_KEYBIND] = keybind_options.get_item_text(keybind_options.selected)
@@ -225,6 +309,7 @@ func parse_socket_entry_settings(set_dict: Dictionary):
 	asset_options.set_block_signals(false)
 	
 	_populate_anim_configs(set_dict)
+	_populate_script_configs(set_dict)
 	
 	# We store the keybind name not the index, and the [OptionButton]
 	# does not allow searching by item text, so this forces the line to look
@@ -235,9 +320,8 @@ func parse_socket_entry_settings(set_dict: Dictionary):
 	scale_vector_widget.set_value_no_signal(set_dict[setting_keys.SCALE])
 	prop_visible.button_pressed = set_dict[setting_keys.VISIBLE]
 
-## Evaluates the passed text from the "delete_line_edit" [LineEdit]. If the string is
-## a match to the word "Delete" (Non case-sensitive), the socket will be removed.
-func _delete_socket():
+
+func _delete_socket_entry():
 	socket_modified.emit()
 	queue_free()
 
@@ -273,6 +357,7 @@ func _on_asset_options_button_down() -> void:
 
 func _on_asset_options_item_selected(_index: int) -> void:
 	_populate_anim_configs({})
+	_populate_script_configs({})
 	socket_modified.emit()
 
 
@@ -294,4 +379,6 @@ func _on_delete_socket_button_button_up() -> void:
 	var confirm: ConfirmationDialog = ConfirmationDialog.new()
 	confirm.title = "Destructive Action Warning"
 	confirm.dialog_text = "Are you sure you want to delete this entry?"
-	confirm.confirmed.connect(_delete_socket)
+	confirm.confirmed.connect(_delete_socket_entry)
+	add_child(confirm)
+	confirm.popup_centered()

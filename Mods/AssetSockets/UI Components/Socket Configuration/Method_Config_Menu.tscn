@@ -1,0 +1,105 @@
+[gd_scene format=3 uid="uid://duydbtrc2d6yu"]
+
+[ext_resource type="Script" uid="uid://bqhd6hlq0nhjp" path="res://Mods/AssetSockets/UI Components/Socket Configuration/method_config_menu.gd" id="1_cyoau"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ovwkv"]
+bg_color = Color(0.32941177, 0.32941177, 0.32941177, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="MethodConfigMenu" type="PanelContainer" unique_id=1084079856]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_ovwkv")
+script = ExtResource("1_cyoau")
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=607055624]
+layout_mode = 2
+theme_override_constants/margin_left = 2
+theme_override_constants/margin_top = 2
+theme_override_constants/margin_right = 2
+theme_override_constants/margin_bottom = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=2078002732]
+layout_mode = 2
+
+[node name="Method Name Box" type="HBoxContainer" parent="MarginContainer/VBoxContainer" unique_id=717175241]
+layout_mode = 2
+
+[node name="Field Name" type="Label" parent="MarginContainer/VBoxContainer/Method Name Box" unique_id=847765325]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Method Name"
+
+[node name="Method Name" type="Label" parent="MarginContainer/VBoxContainer/Method Name Box" unique_id=1354128112]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
+text = "fake_method()"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="MarginContainer/VBoxContainer" unique_id=2076793004]
+layout_mode = 2
+
+[node name="Trigger Name Box" type="HBoxContainer" parent="MarginContainer/VBoxContainer" unique_id=1511088882]
+layout_mode = 2
+
+[node name="Field Name" type="Label" parent="MarginContainer/VBoxContainer/Trigger Name Box" unique_id=1146115232]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Event Trigger"
+
+[node name="Event Options" type="OptionButton" parent="MarginContainer/VBoxContainer/Trigger Name Box" unique_id=241542156]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
+alignment = 1
+selected = 0
+item_count = 1
+popup/item_0/text = "No Trigger"
+popup/item_0/id = 0
+
+[node name="HSeparator2" type="HSeparator" parent="MarginContainer/VBoxContainer" unique_id=406301480]
+layout_mode = 2
+
+[node name="Keybind Name Box" type="HBoxContainer" parent="MarginContainer/VBoxContainer" unique_id=580516985]
+layout_mode = 2
+
+[node name="Field Name" type="Label" parent="MarginContainer/VBoxContainer/Keybind Name Box" unique_id=2049797451]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Keybind"
+
+[node name="Keybind Options" type="OptionButton" parent="MarginContainer/VBoxContainer/Keybind Name Box" unique_id=202938455]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
+alignment = 1
+selected = 0
+item_count = 1
+popup/item_0/text = "No Keybind"
+popup/item_0/id = 0
+
+[node name="HSeparator3" type="HSeparator" parent="MarginContainer/VBoxContainer" unique_id=1690221353]
+layout_mode = 2
+
+[node name="Parameter Edits Title" type="FoldableContainer" parent="MarginContainer/VBoxContainer" unique_id=1198627140]
+visible = false
+layout_mode = 2
+folded = true
+title = "Parameter Editing"
+
+[node name="Parameter Vbox" type="VBoxContainer" parent="MarginContainer/VBoxContainer/Parameter Edits Title" unique_id=1470548237]
+visible = false
+layout_mode = 2
+
+[connection signal="item_selected" from="MarginContainer/VBoxContainer/Trigger Name Box/Event Options" to="." method="_on_event_options_item_selected"]
+[connection signal="button_down" from="MarginContainer/VBoxContainer/Keybind Name Box/Keybind Options" to="." method="_on_keybind_options_button_down"]
+[connection signal="item_selected" from="MarginContainer/VBoxContainer/Keybind Name Box/Keybind Options" to="." method="_on_keybind_options_item_selected"]

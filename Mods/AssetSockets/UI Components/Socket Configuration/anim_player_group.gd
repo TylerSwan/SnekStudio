@@ -6,12 +6,6 @@ const ANIMATION_CONFIG_PANEL = preload("uid://bvsxitalib4b2")
 
 signal anim_player_changed
 
-enum setting_keys {
-	PLAYER_NAME,
-	ANIM_EVENT_PAIRS,
-	AUTOPLAY,
-}
-
 func load_animator_menu(config: Config):
 	title = config.animator_name
 	

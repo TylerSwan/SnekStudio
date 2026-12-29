@@ -10,7 +10,9 @@ class_name AssetSocket
 ## [PropSockets] mod itself as it is responsible for tracking socket creation
 ## and deletion.
 
-var event_binds: Array[Dictionary]
+var anim_binds: Array[Dictionary]
+var method_binds: Array[Dictionary]
+var animators: Array[AnimationPlayer]
 
 func parse_socket_settings(sock_sets: Dictionary):
 	bone_idx = sock_sets[SocketEntry.setting_keys.BONE_TARGET]
@@ -23,6 +25,9 @@ func parse_socket_settings(sock_sets: Dictionary):
 		get_child(0).position = sock_sets[SocketEntry.setting_keys.POSITION]
 		get_child(0).rotation = sock_sets[SocketEntry.setting_keys.ROTATION]
 		get_child(0).scale = sock_sets[SocketEntry.setting_keys.SCALE]
+	
+	_apply_anim_config(sock_sets)
+	_generate_script_binds(sock_sets)
 
 ## Attempts to load the passed prop. Returns true if successful.
 func load_asset(sock_sets: Dictionary):
@@ -34,8 +39,7 @@ func load_asset(sock_sets: Dictionary):
 	var path = AssetRegistry.instance.get_asset_registry()[asset_name]
 	var scene: Node = AssetRegistry.instance.load_asset_from_path(path)
 	add_child(scene)
-	_apply_anim_config(sock_sets)
-	
+
 
 func unload_asset():
 	# If we don't have an asset to free, do nothing.
@@ -48,6 +52,8 @@ func _apply_anim_config(sock_sets: Dictionary):
 	# Can't apply an animation config with no prop.
 	if get_child_count() == 0:
 		return
+	
+	anim_binds.clear()
 	
 	# Fetch all AnimationPlayer nodes from the loaded props childern.
 	var asset_anim_players: Array = find_children("*", "AnimationPlayer", true, false)
@@ -67,25 +73,62 @@ func _apply_anim_config(sock_sets: Dictionary):
 					"AnimName": animation,
 					"EventName": anim_player_sets["AnimEventPairs"][animation]
 					}
-					event_binds.append(event_bind_entry)
+					anim_binds.append(event_bind_entry)
 				
 				# Once an AnimationPlayer has it's matching config applied,
 				# move on to the next setting entry.
 				break
 
+func _process_animation_trigger(bind_entry: Dictionary):
+	# Can't apply an animation config with no prop.
+	if get_child_count() == 0:
+		return
+	
+	# Fetch all AnimationPlayer nodes from the loaded props childern.
+	var asset_anim_players: Array = find_children("*", "AnimationPlayer", true, false)
+	# Compare every saved config to every loaded AnimationPlayer node.
+	for anim_player in asset_anim_players:
+		if bind_entry["AnimatorName"] == anim_player.name:
+			anim_player.play(bind_entry["AnimName"])
+			return
+
+func _generate_script_binds(sock_sets: Dictionary):
+	method_binds.clear()
+	
+	for method in sock_sets["ScriptConfigs"]:
+		if method["EventTrigger"] != MethodConfigMenu.events.NO_TRIGGER:
+			method_binds.append(method)
+			continue
+		
+		if method["KeybindName"] != "No Keybind":
+			method_binds.append(method)
+			continue
 
 func handle_event_messages(key: String, values: Dictionary):
-	# TODO - Evaluate the event_binds for a matching event trigger
-	pass
+	if key == "KeybindsActionPressed": # String is copied from Keybinds.gd
+			for bind in anim_binds:
+				if bind["EventName"] == values["action"]:
+					_process_animation_trigger(bind)
+			for bind in method_binds:
+				if bind["KeybindName"] == values["action"]:
+					# NOTE - If bind["Args"] is empty, parameter defaults will be used instead.
+					get_child(0).callv(bind["MethodName"], bind["Args"])
+
 
 func handle_channel_chat_message(_cheerer_username, _cheerer_display_name, _message, _bits_count):
-	# TODO - Evaluate chat message for validity. If valid, trigger the chat events.
-	pass
+	for bind in method_binds:
+		if bind["EventTrigger"] == MethodConfigMenu.events.TWITCH_BITS:
+			# NOTE - If bind["Args"] is empty, parameter defaults will be used instead.
+			get_child(0).callv(bind["MethodName"], bind["Args"])
 
 func handle_channel_raid(_raider_username, _raider_display_name, _raid_user_count):
-	# TODO - Evaluate raid for validity. If valid, trigger the raid events.
-	pass
+	for bind in method_binds:
+		if bind["EventTrigger"] == MethodConfigMenu.events.TWITCH_RAID:
+			# NOTE - If bind["Args"] is empty, parameter defaults will be used instead.
+			get_child(0).callv(bind["MethodName"], bind["Args"])
 
 func handle_channel_point_redeem(_redeemer_username, _redeemer_display_name, _redeem_title, _user_input):
-	# TODO - Evalute the reedem and trigger the corresponding event_bind.
-	pass
+	for bind in method_binds:
+		if bind["EventTrigger"] == MethodConfigMenu.events.TWITCH_REDEEM:
+			# NOTE - If bind["Args"] is empty, parameter defaults will be used instead.
+			get_child(0).callv(bind["MethodName"], bind["Args"])

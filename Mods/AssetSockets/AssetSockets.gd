@@ -10,6 +10,14 @@ var active_sockets: Array[AssetSocket]
 var mapped_keybinds: Array[String]
 
 func _ready() -> void:
+	if not check_mod_dependency(AssetRegistry):
+		var mods: Array = get_app().mods.get_available_mods()
+		for mod in mods:
+			if mod.name == "AssetRegistry":
+				var loaded = get_app().mods.add_mod(mod)
+				if loaded == null:
+					get_app().mods.remove_mod(self)
+	
 	_settings_window = get_settings_window()
 	
 	var new_socket_button: Button = Button.new()
@@ -45,17 +53,7 @@ func _create_socket_entry(settings: Dictionary = {}):
 		entry_box.parse_socket_entry_settings(settings)
 	# Otherwise, generate a new settings entry
 	else:
-		_settings_properties.append(entry_box.get_socket_settings())
-
-## Delete the _settings_properties entry for this socket, then free
-## the socket if it exists.
-func _delete_socket(sock_name: String):
-	# Clear the active socket and prop.
-	var sock_idx: int = _get_settings_idx_by_name(sock_name)
-	active_sockets[sock_idx].queue_free()
-	active_sockets.remove_at(sock_idx)
-	# Erase the settings entry for that socket.
-	_settings_properties.remove_at(_get_settings_idx_by_name(sock_name))
+		_settings_properties.append(entry_box.get_settings())
 
 ## Whenever the settings are changed, nuke the existing settings
 ## and rebuild them from scratch as whatever is in the UI is the new truth. [br]
@@ -67,7 +65,7 @@ func _update_socket_entry_settings():
 		# Skip any sockets waiting to be freed.
 		if socket_entry.is_queued_for_deletion():
 			continue
-		_settings_properties.append(socket_entry.get_socket_settings())
+		_settings_properties.append(socket_entry.get_settings())
 	
 	# Sort enforce alphabetical sort so socket UI doesn't change.
 	_settings_properties.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
@@ -76,18 +74,6 @@ func _update_socket_entry_settings():
 	
 	# Allows the preview prop button in the settings window to spawn the prop.
 	_update_sockets()
-
-## Takes the name of a prop socket and searches the _settings_properties
-## for a matching entry. Returns it if found, returns -1 if not.
-func _get_settings_idx_by_name(sock_name: String) -> int:
-	var setts: Dictionary = {}
-	
-	for settings in _settings_properties:
-		if settings[SocketEntry.setting_keys.NAME] == sock_name:
-			setts = settings
-			break
-	
-	return _settings_properties.find(setts)
 
 ## Searches the active_sockets array for an entry with a matching name.
 ## Returns the socket if found, returns null otherwise.
@@ -102,13 +88,22 @@ func _get_socket(sock_name: String) -> AssetSocket:
 ## NOTE - [SocketsEntry] objects do not need to be updated as they are
 ## the source of all settings updates. [AssetSockets] do need updating however.
 func _update_sockets():
+	var orphaned_sockets: Array = active_sockets.duplicate()
+	
 	for sock_sets in _settings_properties:
 		var socket: AssetSocket = _get_socket(sock_sets[SocketEntry.setting_keys.NAME])
+		orphaned_sockets.erase(socket)
 		# Only spawn a socket if it doesn't already exist
 		if socket == null:
 			_spawn_sockets(sock_sets)
 		else:
 			socket.parse_socket_settings(sock_sets)
+	
+	# Remove any sockets that no longer have a matching SocketEntry.
+	for orphan in orphaned_sockets:
+		active_sockets.erase(orphan)
+		orphan.queue_free()
+	
 	_check_prop_visibility()
 
 ## Spawns a [AssetSocket] node and attatches it to the matching bone stored
@@ -157,10 +152,13 @@ func _handle_global_mod_message(_key : String, _values : Dictionary):
 			socket.handle_event_messages(_key, _values)
 
 func handle_channel_chat_message(_cheerer_username, _cheerer_display_name, _message, _bits_count):
-	pass
+	for socket in active_sockets:
+		socket.handle_channel_chat_message(_cheerer_username, _cheerer_display_name, _message, _bits_count)
 
 func handle_channel_raid(_raider_username, _raider_display_name, _raid_user_count):
-	pass
+	for socket in active_sockets:
+		socket.handle_channel_raid(_raider_username, _raider_display_name, _raid_user_count)
 
 func handle_channel_point_redeem(_redeemer_username, _redeemer_display_name, _redeem_title, _user_input):
-	pass
+	for socket in active_sockets:
+		socket.handle_channel_point_redeem(_redeemer_username, _redeemer_display_name, _redeem_title, _user_input)
