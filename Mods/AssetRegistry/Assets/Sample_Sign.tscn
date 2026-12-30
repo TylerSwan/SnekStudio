@@ -1,0 +1,76 @@
+[gd_scene format=3 uid="uid://d2mo4nh4ryku2"]
+
+[ext_resource type="Script" uid="uid://ckr2bmwsqbh8e" path="res://Mods/AssetRegistry/Assets/sign_prop.gd" id="1_5xa8d"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gfumx"]
+albedo_color = Color(0.74138474, 0.7413847, 0.74138457, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cmrgc"]
+material = SubResource("StandardMaterial3D_gfumx")
+size = Vector3(1, 1, 0.00793457)
+
+[sub_resource type="Animation" id="Animation_6jbk4"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_10yvg"]
+resource_name = "Text Rainbow"
+length = 6.0
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1, 2, 3, 4, 5, 6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Color(1, 0, 0, 1), Color(1, 0.50980395, 0, 1), Color(1, 1, 0, 1), Color(0, 1, 0, 1), Color(0.21283859, 0.43992257, 1, 1), Color(0, 1, 0.9882353, 1), Color(1, 0, 1, 1)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_x12lc"]
+_data = {
+&"RESET": SubResource("Animation_6jbk4"),
+&"Text Rainbow": SubResource("Animation_10yvg")
+}
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_f1r1g"]
+albedo_color = Color(0.7692191, 0.4350324, 0.19676286, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ycodo"]
+material = SubResource("StandardMaterial3D_f1r1g")
+size = Vector3(0.0856781, 0.62353516, 0.018737793)
+
+[node name="Sign Prop" type="Node3D" unique_id=569982051]
+script = ExtResource("1_5xa8d")
+
+[node name="Sign Board" type="MeshInstance3D" parent="." unique_id=637928186]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.00592041)
+mesh = SubResource("BoxMesh_cmrgc")
+
+[node name="Sign Text" type="Label3D" parent="Sign Board" unique_id=617773179]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.021094225)
+text = "Blank Sign Text"
+autowrap_mode = 2
+width = 150.0
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Sign Board/Sign Text" unique_id=1125964701]
+libraries/ = SubResource("AnimationLibrary_x12lc")
+speed_scale = 2.0
+
+[node name="Sign Board2" type="MeshInstance3D" parent="." unique_id=809219756]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.001185894, -0.6632203, -0.023162842)
+mesh = SubResource("BoxMesh_ycodo")

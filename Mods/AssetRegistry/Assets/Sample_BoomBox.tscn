@@ -1,0 +1,169 @@
+[gd_scene format=3 uid="uid://co61h1h1jhriv"]
+
+[ext_resource type="Script" uid="uid://dslgcxe1wfha2" path="res://Mods/AssetRegistry/Assets/sample_boom_box.gd" id="1_qg7me"]
+[ext_resource type="Texture2D" uid="uid://mh52g2jp676d" path="res://Mods/AssetRegistry/Assets/Quarter Note.png" id="2_bv3s2"]
+[ext_resource type="AudioStream" uid="uid://ln06f1ieuxps" path="res://Mods/AssetRegistry/Assets/Blue.ogg" id="3_qk4ly"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_cmrgc"]
+size = Vector3(1.0754395, 0.5, 0.27490234)
+
+[sub_resource type="BoxMesh" id="BoxMesh_f1r1g"]
+size = Vector3(0.06044922, 0.23952636, 0.053164672)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gfumx"]
+size = Vector3(0.4320801, 0.059472658, 0.057812497)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_f1r1g"]
+albedo_color = Color(0.52906674, 0.5290667, 0.5290667, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_cmrgc"]
+material = SubResource("StandardMaterial3D_f1r1g")
+top_radius = 0.13378906
+bottom_radius = 0.13378906
+height = 0.036450196
+
+[sub_resource type="Animation" id="Animation_oysiu"]
+resource_name = "Play Music"
+length = 1.3
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Speakers/Speaker Left:scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.13333334, 0.26666668, 0.4, 0.5333333, 0.68935716, 0.84492004, 0.97825336, 1.1115867, 1.3),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(1, 1, 1), Vector3(1.2, 1.2, 1.2), Vector3(1, 1, 1), Vector3(1.2, 1.2, 1.2), Vector3(1, 1, 1), Vector3(1, 1, 1), Vector3(1.2, 1.2, 1.2), Vector3(1, 1, 1), Vector3(1.2, 1.2, 1.2), Vector3(1, 1, 1)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Speakers/Speaker Right:scale")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.13333334, 0.26666668, 0.4, 0.5333333, 0.68935716, 0.84492004, 0.97825336, 1.1115867, 1.3),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(1, 1, 1), Vector3(1.2, 1.2, 1.2), Vector3(1, 1, 1), Vector3(1.2, 1.2, 1.2), Vector3(1, 1, 1), Vector3(1, 1, 1), Vector3(1.2, 1.2, 1.2), Vector3(1, 1, 1), Vector3(1.2, 1.2, 1.2), Vector3(1, 1, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_cdk5g"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Speakers/Speaker Left:scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(1, 1, 1)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_7guvq"]
+_data = {
+&"Play Music": SubResource("Animation_oysiu"),
+&"RESET": SubResource("Animation_cdk5g")
+}
+
+[sub_resource type="Curve" id="Curve_dbl04"]
+_data = [Vector2(0, 0.06741583), 0.0, 0.0, 0, 0, Vector2(0.23437497, 1), 0.0, 0.0, 0, 0, Vector2(0.7773437, 1), 0.0, 0.0, 0, 0, Vector2(0.99609363, 0.053191423), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="CurveTexture" id="CurveTexture_7vckm"]
+curve = SubResource("Curve_dbl04")
+
+[sub_resource type="Curve" id="Curve_pdsdl"]
+_limits = [-1.0, 1.0, 0.0, 1.0]
+_data = [Vector2(0, -1), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_j3bqf"]
+curve = SubResource("Curve_pdsdl")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_gfumx"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 0, 1)
+emission_ring_height = 0.2
+emission_ring_radius = 0.5
+emission_ring_inner_radius = 0.0
+emission_ring_cone_angle = 90.0
+direction = Vector3(0, 0, 0)
+spread = 95.888
+radial_velocity_min = 0.99997765
+radial_velocity_max = 1.4999776
+gravity = Vector3(0, 0, 0)
+scale_min = 0.19999999
+scale_max = 0.19999999
+alpha_curve = SubResource("CurveTexture_7vckm")
+hue_variation_min = -1.0
+hue_variation_max = 0.99999994
+hue_variation_curve = SubResource("CurveTexture_j3bqf")
+turbulence_noise_strength = 11.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_uj673"]
+transparency = 1
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("2_bv3s2")
+emission_enabled = true
+emission = Color(0.5014068, 0.50140643, 0.50140643, 1)
+billboard_mode = 1
+stencil_flags = 2
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_cmrgc"]
+material = SubResource("StandardMaterial3D_uj673")
+size = Vector2(0.3, 0.3)
+orientation = 2
+
+[node name="BoomBox" type="Node3D" unique_id=569982051]
+script = ExtResource("1_qg7me")
+
+[node name="Body" type="MeshInstance3D" parent="." unique_id=1614272802]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0030517578, 0.25224695, 0.11254883)
+mesh = SubResource("BoxMesh_cmrgc")
+
+[node name="Handle" type="Node3D" parent="Body" unique_id=535528410]
+
+[node name="Handle_Left" type="MeshInstance3D" parent="Body/Handle" unique_id=1856773460]
+transform = Transform3D(0.8660254, 0.5, 0, -0.5, 0.8660254, 0, 0, 0, 1, -0.26148733, 0.33164683, 0.0023492277)
+mesh = SubResource("BoxMesh_f1r1g")
+skeleton = NodePath("../..")
+
+[node name="Handle_Right" type="MeshInstance3D" parent="Body/Handle" unique_id=1523331512]
+transform = Transform3D(-0.8660254, -0.5, -8.742278e-08, -0.5, 0.8660254, 0, 7.5710346e-08, 4.371139e-08, -1, 0.23662725, 0.33163306, 0.003104657)
+mesh = SubResource("BoxMesh_f1r1g")
+skeleton = NodePath("../..")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Body/Handle" unique_id=2044630264]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.01242676, 0.42086133, 0.0035156384)
+mesh = SubResource("BoxMesh_gfumx")
+
+[node name="Speakers" type="Node3D" parent="Body" unique_id=681695336]
+
+[node name="Speaker Left" type="MeshInstance3D" parent="Body/Speakers" unique_id=1079620832]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, -0.344173, 0, 0.1324915)
+mesh = SubResource("CylinderMesh_cmrgc")
+
+[node name="Speaker Right" type="MeshInstance3D" parent="Body/Speakers" unique_id=1342643615]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0.3281319, 0, 0.1324915)
+mesh = SubResource("CylinderMesh_cmrgc")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Body" unique_id=529048925]
+libraries/ = SubResource("AnimationLibrary_7guvq")
+
+[node name="GPUParticles3D" type="GPUParticles3D" parent="Body" unique_id=1530307572]
+emitting = false
+amount = 6
+lifetime = 0.7
+process_material = SubResource("ParticleProcessMaterial_gfumx")
+draw_pass_1 = SubResource("PlaneMesh_cmrgc")
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="Body" unique_id=1963496698]
+stream = ExtResource("3_qk4ly")
+parameters/looping = true

@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://cpejw3l8154jw"]
 
 [ext_resource type="Script" uid="uid://4q8xrsst62xx" path="res://Mods/AssetSockets/UI Components/Socket Configuration/SocketEntry.gd" id="1_mbttt"]
+[ext_resource type="Texture2D" uid="uid://cqb12pjxlu8i3" path="res://Core/UI/Images/godot/Reload.svg" id="3_cnfhu"]
 [ext_resource type="Script" uid="uid://gpi80m4xwr8n" path="res://Core/UI/VectorSettingWidget.gd" id="4_m0q1j"]
 
 [node name="FoldableContainer" type="FoldableContainer" unique_id=811596773]
@@ -137,6 +138,13 @@ max_value = 10.0
 step = 0.01
 prefix = "Z"
 
+[node name="Reset Ratio Container" type="AspectRatioContainer" parent="VBoxContainer/Position Offset Box" unique_id=350886686]
+layout_mode = 2
+
+[node name="Position Reset Button" type="Button" parent="VBoxContainer/Position Offset Box/Reset Ratio Container" unique_id=1453353855]
+layout_mode = 2
+icon = ExtResource("3_cnfhu")
+
 [node name="HSeparator4" type="HSeparator" parent="VBoxContainer" unique_id=588923277]
 layout_mode = 2
 
@@ -174,6 +182,13 @@ min_value = -359.0
 max_value = 359.0
 step = 0.01
 prefix = "Z"
+
+[node name="Reset Ratio Container" type="AspectRatioContainer" parent="VBoxContainer/Rotation Offset Box" unique_id=1337654402]
+layout_mode = 2
+
+[node name="Rotation Reset Button" type="Button" parent="VBoxContainer/Rotation Offset Box/Reset Ratio Container" unique_id=601102703]
+layout_mode = 2
+icon = ExtResource("3_cnfhu")
 
 [node name="HSeparator5" type="HSeparator" parent="VBoxContainer" unique_id=1481864865]
 layout_mode = 2
@@ -215,6 +230,13 @@ max_value = 10.0
 step = 0.01
 value = 1.0
 prefix = "Z"
+
+[node name="Reset Ratio Container" type="AspectRatioContainer" parent="VBoxContainer/Scale Offset Box" unique_id=1920590046]
+layout_mode = 2
+
+[node name="Scale Reset Button" type="Button" parent="VBoxContainer/Scale Offset Box/Reset Ratio Container" unique_id=1107330188]
+layout_mode = 2
+icon = ExtResource("3_cnfhu")
 
 [node name="HSeparator6" type="HSeparator" parent="VBoxContainer" unique_id=384166367]
 layout_mode = 2
@@ -280,7 +302,10 @@ text = "Delete Socket"
 [connection signal="button_down" from="VBoxContainer/Asset Selector/Asset Selector Button Box/Asset Options" to="." method="_on_asset_options_button_down"]
 [connection signal="item_selected" from="VBoxContainer/Asset Selector/Asset Selector Button Box/Asset Options" to="." method="_on_asset_options_item_selected"]
 [connection signal="value_changed" from="VBoxContainer/Position Offset Box/Position Vector Widget" to="." method="_on_position_vector_widget_value_changed"]
+[connection signal="button_up" from="VBoxContainer/Position Offset Box/Reset Ratio Container/Position Reset Button" to="." method="_on_position_reset_button_button_up"]
 [connection signal="value_changed" from="VBoxContainer/Rotation Offset Box/Rotation Vector Widget" to="." method="_on_rotation_vector_widget_value_changed"]
+[connection signal="button_up" from="VBoxContainer/Rotation Offset Box/Reset Ratio Container/Rotation Reset Button" to="." method="_on_rotation_reset_button_button_up"]
 [connection signal="value_changed" from="VBoxContainer/Scale Offset Box/Scale Vector Widget" to="." method="_on_scale_vector_widget_value_changed"]
+[connection signal="button_up" from="VBoxContainer/Scale Offset Box/Reset Ratio Container/Scale Reset Button" to="." method="_on_scale_reset_button_button_up"]
 [connection signal="button_up" from="VBoxContainer/Prop Visible" to="." method="_on_prop_visible_button_up"]
 [connection signal="button_up" from="VBoxContainer/Delete Box/Delete Socket Button" to="." method="_on_delete_socket_button_button_up"]

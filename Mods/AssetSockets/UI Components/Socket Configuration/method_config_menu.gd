@@ -57,7 +57,7 @@ func _generate_parameter_entries(p_name: String, p_type: int):
 	param_label.text = p_name
 	param_hbox.add_child(param_label)
 	
-	match p_type:
+	match type_string(p_type):
 		1: # Variant.Type1 is a bool
 			var param_edit: CheckBox = CheckBox.new()
 			param_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -73,6 +73,7 @@ func _generate_parameter_entries(p_name: String, p_type: int):
 			
 			var param_edit: SpinBox = SpinBox.new()
 			param_edit.step = 1
+			param_edit.value = NAN
 			param_edit.value_changed.connect(entry_modified.emit.unbind(1))
 			tracked_param_edits.append(param_edit)
 			sub_hbox.add_child(param_edit)
@@ -84,6 +85,7 @@ func _generate_parameter_entries(p_name: String, p_type: int):
 			
 			var param_edit: SpinBox = SpinBox.new()
 			param_edit.step = .01
+			param_edit.value = NAN
 			param_edit.value_changed.connect(entry_modified.emit.unbind(1))
 			tracked_param_edits.append(param_edit)
 			sub_hbox.add_child(param_edit)
@@ -104,6 +106,12 @@ func _get_param_edit_value(p_edit: Node) -> Variant:
 			return node.value
 		var node when p_edit is CheckBox:
 			return p_edit.button_pressed
+		var node when p_edit is VectorSettingWidget:
+			pass
+		var array when p_edit is OptionButton:
+			pass
+		var node when p_edit is ColorPicker:
+			pass
 	return null
 
 func _populate_event_options():

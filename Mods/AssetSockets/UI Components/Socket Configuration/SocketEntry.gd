@@ -38,6 +38,10 @@ class_name SocketEntry
 const ANIM_PLAYER_GROUP = preload("uid://blf3dpl3blet3")
 const METHOD_CONFIG_MENU = preload("uid://duydbtrc2d6yu")
 
+# HACK - remove, only here for testing... unless implemented outright.
+const VARIANT_EDITOR = preload("uid://qox3ku544fs")
+@onready var v_box_container: VBoxContainer = $VBoxContainer
+
 # Tracks created anim_player windows.
 var anim_player_menus: Array[AnimPlayerGroup]
 
@@ -79,6 +83,14 @@ func _ready() -> void:
 	scale_vector_widget.set_block_signals(true)
 	scale_vector_widget.value = Vector3.ONE
 	scale_vector_widget.set_block_signals(false)
+	
+	var v_edit: VariantEditor = VARIANT_EDITOR.instantiate()
+	v_box_container.add_child(v_edit)
+	v_edit.setup_var_editor(TYPE_FLOAT, 12.34, "Float Test")
+	
+	var v_edit2: VariantEditor = VARIANT_EDITOR.instantiate()
+	v_box_container.add_child(v_edit2)
+	v_edit2.setup_var_editor(TYPE_BOOL, true, "Bool Test")
 
 # Fetch the existing model armature and create an item entry
 # on the options button for each available bone.
@@ -382,3 +394,13 @@ func _on_delete_socket_button_button_up() -> void:
 	confirm.confirmed.connect(_delete_socket_entry)
 	add_child(confirm)
 	confirm.popup_centered()
+
+
+func _on_position_reset_button_button_up() -> void:
+	position_vector_widget.value = Vector3.ZERO
+
+func _on_rotation_reset_button_button_up() -> void:
+	rotation_vector_widget.value = Vector3.ZERO
+
+func _on_scale_reset_button_button_up() -> void:
+	scale_vector_widget.value = Vector3.ONE

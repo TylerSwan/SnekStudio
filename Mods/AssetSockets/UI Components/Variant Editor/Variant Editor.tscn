@@ -1,0 +1,183 @@
+[gd_scene format=3 uid="uid://qox3ku544fs"]
+
+[ext_resource type="Script" uid="uid://c46vdk7v0w2l4" path="res://Mods/AssetSockets/UI Components/Variant Editor/variant_editor.gd" id="1_l2prj"]
+[ext_resource type="Texture2D" uid="uid://cqb12pjxlu8i3" path="res://Core/UI/Images/godot/Reload.svg" id="2_sxq4h"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_cmrgc"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cmrgc"]
+bg_color = Color(0.47788018, 0.47788018, 0.47788, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="VariantEditor" type="PanelContainer" unique_id=47808968]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+script = ExtResource("1_l2prj")
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=1159069442]
+layout_mode = 2
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_bottom = 4
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=491863538]
+layout_mode = 2
+
+[node name="String Edit" type="HBoxContainer" parent="MarginContainer/VBoxContainer" unique_id=211507998]
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/VBoxContainer/String Edit" unique_id=1401942162]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Field Name" type="Label" parent="MarginContainer/VBoxContainer/String Edit/VBoxContainer" unique_id=1500500298]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Field Name"
+
+[node name="Type Edits" type="PanelContainer" parent="MarginContainer/VBoxContainer/String Edit" unique_id=310577411]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
+theme_override_styles/panel = SubResource("StyleBoxEmpty_cmrgc")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/VBoxContainer/String Edit/Type Edits" unique_id=2085126991]
+layout_mode = 2
+size_flags_horizontal = 8
+alignment = 2
+
+[node name="Reset Button" type="Button" parent="MarginContainer/VBoxContainer/String Edit/Type Edits/HBoxContainer" unique_id=725776471]
+layout_mode = 2
+icon = ExtResource("2_sxq4h")
+
+[node name="LineEdit" type="LineEdit" parent="MarginContainer/VBoxContainer/String Edit/Type Edits/HBoxContainer" unique_id=2046817122]
+visible = false
+custom_maximum_size = Vector2(250, -1)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
+expand_to_text_length = true
+
+[node name="Int Spinbox" type="SpinBox" parent="MarginContainer/VBoxContainer/String Edit/Type Edits/HBoxContainer" unique_id=974226387]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 0
+min_value = -1e+15
+max_value = 1e+16
+alignment = 1
+
+[node name="Float Spinbox" type="SpinBox" parent="MarginContainer/VBoxContainer/String Edit/Type Edits/HBoxContainer" unique_id=1871236547]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 0
+min_value = -1e+15
+max_value = 1e+16
+step = 0.01
+alignment = 1
+
+[node name="Checkbox Panel Container" type="PanelContainer" parent="MarginContainer/VBoxContainer/String Edit/Type Edits/HBoxContainer" unique_id=1362210535]
+visible = false
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cmrgc")
+
+[node name="CheckBox" type="CheckBox" parent="MarginContainer/VBoxContainer/String Edit/Type Edits/HBoxContainer/Checkbox Panel Container" unique_id=1354493566]
+layout_mode = 2
+
+[node name="ColorPicker" type="ColorPickerButton" parent="MarginContainer/VBoxContainer/String Edit/Type Edits/HBoxContainer" unique_id=2100431348]
+visible = false
+layout_mode = 2
+
+[node name="OptionButton" type="OptionButton" parent="MarginContainer/VBoxContainer/String Edit/Type Edits/HBoxContainer" unique_id=1664515568]
+visible = false
+layout_mode = 2
+alignment = 1
+
+[node name="Vector Box" type="HBoxContainer" parent="MarginContainer/VBoxContainer/String Edit/Type Edits/HBoxContainer" unique_id=982020606]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 10
+alignment = 2
+
+[node name="X Panel" type="PanelContainer" parent="MarginContainer/VBoxContainer/String Edit/Type Edits/HBoxContainer/Vector Box" unique_id=1828814003]
+visible = false
+layout_mode = 2
+
+[node name="X Hbox" type="HBoxContainer" parent="MarginContainer/VBoxContainer/String Edit/Type Edits/HBoxContainer/Vector Box/X Panel" unique_id=1258721807]
+layout_mode = 2
+
+[node name="X Rich Text Label" type="RichTextLabel" parent="MarginContainer/VBoxContainer/String Edit/Type Edits/HBoxContainer/Vector Box/X Panel/X Hbox" unique_id=677900441]
+custom_minimum_size = Vector2(23.875, 0)
+layout_mode = 2
+bbcode_enabled = true
+text = "[color=red] X [/color]"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="X Spinbox" type="SpinBox" parent="MarginContainer/VBoxContainer/String Edit/Type Edits/HBoxContainer/Vector Box/X Panel/X Hbox" unique_id=314092086]
+layout_mode = 2
+
+[node name="Y Panel" type="PanelContainer" parent="MarginContainer/VBoxContainer/String Edit/Type Edits/HBoxContainer/Vector Box" unique_id=352635490]
+visible = false
+layout_mode = 2
+
+[node name="Y Hbox" type="HBoxContainer" parent="MarginContainer/VBoxContainer/String Edit/Type Edits/HBoxContainer/Vector Box/Y Panel" unique_id=1407052685]
+layout_mode = 2
+
+[node name="Y Rich Text Label" type="RichTextLabel" parent="MarginContainer/VBoxContainer/String Edit/Type Edits/HBoxContainer/Vector Box/Y Panel/Y Hbox" unique_id=680429265]
+custom_minimum_size = Vector2(23.875, 0)
+layout_mode = 2
+bbcode_enabled = true
+text = "[color=green] Y [/color]"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Y Spinbox" type="SpinBox" parent="MarginContainer/VBoxContainer/String Edit/Type Edits/HBoxContainer/Vector Box/Y Panel/Y Hbox" unique_id=1047662184]
+layout_mode = 2
+
+[node name="Z Panel" type="PanelContainer" parent="MarginContainer/VBoxContainer/String Edit/Type Edits/HBoxContainer/Vector Box" unique_id=2002194006]
+visible = false
+layout_mode = 2
+
+[node name="Z Hbox" type="HBoxContainer" parent="MarginContainer/VBoxContainer/String Edit/Type Edits/HBoxContainer/Vector Box/Z Panel" unique_id=2073190240]
+layout_mode = 2
+
+[node name="Z Rich Text Label" type="RichTextLabel" parent="MarginContainer/VBoxContainer/String Edit/Type Edits/HBoxContainer/Vector Box/Z Panel/Z Hbox" unique_id=377070761]
+custom_minimum_size = Vector2(23.875, 0)
+layout_mode = 2
+bbcode_enabled = true
+text = "[color=royal_blue] Z [/color]"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Z Spinbox" type="SpinBox" parent="MarginContainer/VBoxContainer/String Edit/Type Edits/HBoxContainer/Vector Box/Z Panel/Z Hbox" unique_id=2018570813]
+layout_mode = 2
+
+[node name="A Panel" type="PanelContainer" parent="MarginContainer/VBoxContainer/String Edit/Type Edits/HBoxContainer/Vector Box" unique_id=69006146]
+visible = false
+layout_mode = 2
+
+[node name="A Hbox" type="HBoxContainer" parent="MarginContainer/VBoxContainer/String Edit/Type Edits/HBoxContainer/Vector Box/A Panel" unique_id=1135779790]
+layout_mode = 2
+
+[node name="A Rich Text Label" type="RichTextLabel" parent="MarginContainer/VBoxContainer/String Edit/Type Edits/HBoxContainer/Vector Box/A Panel/A Hbox" unique_id=535340272]
+custom_minimum_size = Vector2(23.875, 0)
+layout_mode = 2
+bbcode_enabled = true
+text = "A"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="A Spinbox" type="SpinBox" parent="MarginContainer/VBoxContainer/String Edit/Type Edits/HBoxContainer/Vector Box/A Panel/A Hbox" unique_id=705019531]
+layout_mode = 2
+
+[connection signal="button_up" from="MarginContainer/VBoxContainer/String Edit/Type Edits/HBoxContainer/Reset Button" to="." method="_on_reset_button_button_up"]

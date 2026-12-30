@@ -127,7 +127,7 @@ func _check_prop_visibility():
 				# Skip to the next loop
 				continue
 			
-			a_sock.load_asset(settings)
+			a_sock.parse_socket_settings(settings)
 		# If the socket should no longer be visible
 		else:
 			var a_sock: AssetSocket = _get_socket(
