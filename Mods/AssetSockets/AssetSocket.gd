@@ -14,23 +14,24 @@ var anim_binds: Array[Dictionary]
 var method_binds: Array[Dictionary]
 var animators: Array[AnimationPlayer]
 
-func parse_socket_settings(sock_sets: Dictionary):
-	bone_idx = sock_sets[SocketEntry.setting_keys.BONE_TARGET]
-	name = sock_sets[SocketEntry.setting_keys.NAME]
+func parse_socket_settings(sock_setts: Dictionary):
+	name = "p_sock_" + sock_setts.keys()[0]
+	if sock_setts["VarEdits"]["Bone Target"]["Value"] != null:
+		bone_idx = sock_setts["VarEdits"]["Bone Target"]["Value"][1] #IDX is second
 	
-	# If the socket should be vislbe and doesn't already have a prop loaded.
-	if sock_sets[SocketEntry.setting_keys.VISIBLE]:
+	# If the socket should be visible and doesn't already have a prop loaded.
+	if sock_setts["VarEdits"]["Visible"]["Value"]:
 		if get_child_count() == 0:
-			load_asset(sock_sets)
+			load_asset(sock_setts)
 		
 		# If the asset loaded successfully, apply asset configurations.
 		if get_child_count() > 0:
-			get_child(0).position = sock_sets[SocketEntry.setting_keys.POSITION]
-			get_child(0).rotation = sock_sets[SocketEntry.setting_keys.ROTATION]
-			get_child(0).scale = sock_sets[SocketEntry.setting_keys.SCALE]
+			get_child(0).position = sock_setts["VarEdits"]["Position Offset"]["Value"]
+			get_child(0).rotation = sock_setts["VarEdits"]["Rotation Offset"]["Value"]
+			get_child(0).scale = sock_setts["VarEdits"]["Scale"]["Value"]
 			
-			_apply_anim_config(sock_sets)
-			_generate_script_binds(sock_sets)
+			_apply_anim_config(sock_setts["SubGroups"]["Animator Settings"])
+			_generate_script_binds(sock_setts["SubGroups"]["Script Settings"])
 
 ## Attempts to load the passed prop. Skips loading if we alerady haev a loaded
 ## child object. Prop is loaded by calling the [AssetRegistry] and using the
@@ -42,7 +43,6 @@ func load_asset(sock_sets: Dictionary):
 	var path = AssetRegistry.instance.get_asset_registry()[asset_name]
 	add_child(AssetRegistry.instance.load_asset_from_path(path))
 
-
 func unload_asset():
 	# If we don't have an asset to free, do nothing.
 	if get_child_count() == 0:
@@ -50,7 +50,7 @@ func unload_asset():
 	
 	get_child(0).queue_free()
 
-func _apply_anim_config(sock_sets: Dictionary):
+func _apply_anim_config(animator_group_setts: Dictionary):
 	# Can't apply an animation config with no prop.
 	if get_child_count() == 0:
 		return
@@ -59,28 +59,28 @@ func _apply_anim_config(sock_sets: Dictionary):
 	
 	# Fetch all AnimationPlayer nodes from the loaded props childern.
 	var asset_anim_players: Array = find_children("*", "AnimationPlayer", true, false)
-	# Compare every saved config to every loaded AnimationPlayer node.
-	for anim_player_sets in sock_sets[SocketEntry.setting_keys.ANIM_PLAYERS]:
+	# For every AnimatorGroup in the settings
+	for animator_setts in animator_group_setts:
+		# For every AnimationPlayer discovered among children
 		for anim_player in asset_anim_players:
-			if anim_player_sets["AnimatorName"] == anim_player.name:
-				## Apply configuration to the matching AnimationPlayer node.
-				#anim_player.autoplay = anim_player_sets["AutoplayName"]
-				# NOTE - Editing autoplay after spawning does nothing, so we just
-				# manually implement our own autoplay here.
-				if anim_player_sets["AutoplayName"] != "":
-					anim_player.play(anim_player_sets["AutoplayName"])
-				
-				for animation in anim_player_sets["AnimEventPairs"]:
-					var event_bind_entry: Dictionary = {
-					"AnimatorName": anim_player.name,
-					"AnimName": animation,
-					"EventName": anim_player_sets["AnimEventPairs"][animation]
+			# If that animator's name matches our AnimatorGroup's name
+			if animator_setts.keys()[0] == anim_player.name:
+				# For every animation in that AnimatorGroup
+				for animation_group_setts in animator_setts["SubGroups"]:
+					if animation_group_setts["VarEdits"]["Autoplay Override"]["Value"]:
+						anim_player.play(animation_group_setts.keys()[0])
+					
+					# Generate the anim bind entry for this animation
+					var anim_bind_entry: Dictionary = {
+						"AnimatorName": anim_player.name,
+						"AnimName": animation_group_setts.keys()[0],
+						"EventName": animation_group_setts["VarEdits"]["Event Trigger"]["Value"],
+						"KeybindName": animation_group_setts["VarEdits"]["Keybind Trigger"]["Value"]
 					}
-					anim_binds.append(event_bind_entry)
-				
-				# Once an AnimationPlayer has it's matching config applied,
-				# move on to the next setting entry.
-				break
+					anim_binds.append(anim_bind_entry)
+					
+					# Move on once the anim bind is generated
+					break
 
 func _process_animation_trigger(bind_entry: Dictionary):
 	# Can't apply an animation config with no prop.
@@ -95,17 +95,22 @@ func _process_animation_trigger(bind_entry: Dictionary):
 			anim_player.play(bind_entry["AnimName"])
 			return
 
-func _generate_script_binds(sock_sets: Dictionary):
+func _generate_script_binds(script_setts: Dictionary):
 	method_binds.clear()
 	
-	for method in sock_sets["ScriptConfigs"]:
-		if method["EventTrigger"] != MethodConfigMenu.events.NO_TRIGGER:
-			method_binds.append(method)
-			continue
+	for method_group_setts in script_setts["SubGroups"]:
+		var method_bind: Dictionary = {
+			"MethodName": method_group_setts.keys()[0],
+			"Event Trigger": method_group_setts["VarEdits"]["Event Trigger"],
+			"Keybind Trigger": method_group_setts["VarEdits"]["Keybind Trigger"],
+			"args": [],
+		}
 		
-		if method["KeybindName"] != "No Keybind":
-			method_binds.append(method)
-			continue
+		for v_edit_data in method_group_setts["VarEdits"]:
+			if v_edit_data["FieldName"].begins_with("arg_"):
+				method_bind["args"].append(v_edit_data["Value"])
+		
+		method_binds.append(method_bind)
 
 func call_bound_method(scene: Node, method_name: String, args: Array):
 	# Find and cache the original method so we can use it's default

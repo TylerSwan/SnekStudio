@@ -1,0 +1,154 @@
+[gd_scene format=3 uid="uid://fushic6plyl4"]
+
+[ext_resource type="Script" uid="uid://x44si40t7ckl" path="res://Mods/AssetSockets/UI Components/Variant Editor/var_edit_group.gd" id="1_p0yev"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cmrgc"]
+bg_color = Color(0.21950099, 0.21950105, 0.21950087, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.5330367, 0.53303677, 0.5330365, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="VarEditGroup" type="FoldableContainer" unique_id=1202470748]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("1_p0yev")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=975003655]
+layout_mode = 2
+
+[node name="Group Controls Outer Margin" type="MarginContainer" parent="VBoxContainer" unique_id=924547412]
+layout_mode = 2
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_bottom = 4
+
+[node name="Group Controls Panel" type="PanelContainer" parent="VBoxContainer/Group Controls Outer Margin" unique_id=1500903017]
+layout_mode = 2
+
+[node name="Group Controls Inner Margin" type="MarginContainer" parent="VBoxContainer/Group Controls Outer Margin/Group Controls Panel" unique_id=838452057]
+layout_mode = 2
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_bottom = 4
+
+[node name="Group Controls Hbox" type="HBoxContainer" parent="VBoxContainer/Group Controls Outer Margin/Group Controls Panel/Group Controls Inner Margin" unique_id=1886961773]
+layout_mode = 2
+
+[node name="Rename Positioning Hbox" type="HBoxContainer" parent="VBoxContainer/Group Controls Outer Margin/Group Controls Panel/Group Controls Inner Margin/Group Controls Hbox" unique_id=641744554]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Rename Panel Container" type="PanelContainer" parent="VBoxContainer/Group Controls Outer Margin/Group Controls Panel/Group Controls Inner Margin/Group Controls Hbox/Rename Positioning Hbox" unique_id=1906121028]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cmrgc")
+
+[node name="Rename Margin Container" type="MarginContainer" parent="VBoxContainer/Group Controls Outer Margin/Group Controls Panel/Group Controls Inner Margin/Group Controls Hbox/Rename Positioning Hbox/Rename Panel Container" unique_id=650053773]
+layout_mode = 2
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_bottom = 4
+
+[node name="Rename Controls Hbox" type="HBoxContainer" parent="VBoxContainer/Group Controls Outer Margin/Group Controls Panel/Group Controls Inner Margin/Group Controls Hbox/Rename Positioning Hbox/Rename Panel Container/Rename Margin Container" unique_id=1034363875]
+layout_mode = 2
+
+[node name="Rename Label" type="Label" parent="VBoxContainer/Group Controls Outer Margin/Group Controls Panel/Group Controls Inner Margin/Group Controls Hbox/Rename Positioning Hbox/Rename Panel Container/Rename Margin Container/Rename Controls Hbox" unique_id=364056940]
+layout_mode = 2
+text = "Rename Group"
+
+[node name="Rename Edit" type="LineEdit" parent="VBoxContainer/Group Controls Outer Margin/Group Controls Panel/Group Controls Inner Margin/Group Controls Hbox/Rename Positioning Hbox/Rename Panel Container/Rename Margin Container/Rename Controls Hbox" unique_id=1168428733]
+layout_mode = 2
+alignment = 1
+expand_to_text_length = true
+
+[node name="Search Positioning Hbox" type="HBoxContainer" parent="VBoxContainer/Group Controls Outer Margin/Group Controls Panel/Group Controls Inner Margin/Group Controls Hbox" unique_id=28712965]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+
+[node name="Search Panel Container" type="PanelContainer" parent="VBoxContainer/Group Controls Outer Margin/Group Controls Panel/Group Controls Inner Margin/Group Controls Hbox/Search Positioning Hbox" unique_id=791030517]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cmrgc")
+
+[node name="Search Margin Container" type="MarginContainer" parent="VBoxContainer/Group Controls Outer Margin/Group Controls Panel/Group Controls Inner Margin/Group Controls Hbox/Search Positioning Hbox/Search Panel Container" unique_id=530672554]
+layout_mode = 2
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_bottom = 4
+
+[node name="Search Controls Hbox" type="HBoxContainer" parent="VBoxContainer/Group Controls Outer Margin/Group Controls Panel/Group Controls Inner Margin/Group Controls Hbox/Search Positioning Hbox/Search Panel Container/Search Margin Container" unique_id=1716836261]
+layout_mode = 2
+
+[node name="Search Label" type="Label" parent="VBoxContainer/Group Controls Outer Margin/Group Controls Panel/Group Controls Inner Margin/Group Controls Hbox/Search Positioning Hbox/Search Panel Container/Search Margin Container/Search Controls Hbox" unique_id=696135939]
+layout_mode = 2
+text = "Search"
+
+[node name="Search Edit" type="LineEdit" parent="VBoxContainer/Group Controls Outer Margin/Group Controls Panel/Group Controls Inner Margin/Group Controls Hbox/Search Positioning Hbox/Search Panel Container/Search Margin Container/Search Controls Hbox" unique_id=1645436411]
+layout_mode = 2
+alignment = 1
+expand_to_text_length = true
+
+[node name="Sort Positioning Hbox" type="HBoxContainer" parent="VBoxContainer/Group Controls Outer Margin/Group Controls Panel/Group Controls Inner Margin/Group Controls Hbox" unique_id=853619415]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 2
+
+[node name="Sorting Panel Container" type="PanelContainer" parent="VBoxContainer/Group Controls Outer Margin/Group Controls Panel/Group Controls Inner Margin/Group Controls Hbox/Sort Positioning Hbox" unique_id=277205289]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cmrgc")
+
+[node name="Sorting Margin Container" type="MarginContainer" parent="VBoxContainer/Group Controls Outer Margin/Group Controls Panel/Group Controls Inner Margin/Group Controls Hbox/Sort Positioning Hbox/Sorting Panel Container" unique_id=766246569]
+layout_mode = 2
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_bottom = 4
+
+[node name="Sort Controls Hbox" type="HBoxContainer" parent="VBoxContainer/Group Controls Outer Margin/Group Controls Panel/Group Controls Inner Margin/Group Controls Hbox/Sort Positioning Hbox/Sorting Panel Container/Sorting Margin Container" unique_id=1002845397]
+layout_mode = 2
+
+[node name="Sort Label" type="Label" parent="VBoxContainer/Group Controls Outer Margin/Group Controls Panel/Group Controls Inner Margin/Group Controls Hbox/Sort Positioning Hbox/Sorting Panel Container/Sorting Margin Container/Sort Controls Hbox" unique_id=147956404]
+layout_mode = 2
+text = "Sort Mode"
+
+[node name="Sort Options" type="OptionButton" parent="VBoxContainer/Group Controls Outer Margin/Group Controls Panel/Group Controls Inner Margin/Group Controls Hbox/Sort Positioning Hbox/Sorting Panel Container/Sorting Margin Container/Sort Controls Hbox" unique_id=1506398879]
+layout_mode = 2
+alignment = 1
+selected = 0
+fit_to_longest_item = false
+item_count = 4
+popup/item_0/text = "None"
+popup/item_0/id = 0
+popup/item_1/text = "Alphabetical"
+popup/item_1/id = 1
+popup/item_2/text = "Alphabetical Reversed"
+popup/item_2/id = 2
+popup/item_3/text = "Type"
+popup/item_3/id = 3
+
+[node name="ScrollContainer" type="ScrollContainer" parent="VBoxContainer" unique_id=137033264]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="VBoxContainer" type="VBoxContainer" parent="VBoxContainer/ScrollContainer" unique_id=1895082044]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[connection signal="text_changed" from="VBoxContainer/Group Controls Outer Margin/Group Controls Panel/Group Controls Inner Margin/Group Controls Hbox/Rename Positioning Hbox/Rename Panel Container/Rename Margin Container/Rename Controls Hbox/Rename Edit" to="." method="_on_rename_edit_text_changed"]
+[connection signal="text_changed" from="VBoxContainer/Group Controls Outer Margin/Group Controls Panel/Group Controls Inner Margin/Group Controls Hbox/Search Positioning Hbox/Search Panel Container/Search Margin Container/Search Controls Hbox/Search Edit" to="." method="_on_search_edit_text_changed"]
+[connection signal="item_selected" from="VBoxContainer/Group Controls Outer Margin/Group Controls Panel/Group Controls Inner Margin/Group Controls Hbox/Sort Positioning Hbox/Sorting Panel Container/Sorting Margin Container/Sort Controls Hbox/Sort Options" to="." method="_on_sort_options_item_selected"]

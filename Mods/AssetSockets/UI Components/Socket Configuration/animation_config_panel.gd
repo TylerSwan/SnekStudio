@@ -1,6 +1,8 @@
 extends PanelContainer
 class_name AnimConfigPanel
 
+const VARIANT_EDITOR = preload("uid://qox3ku544fs")
+
 # The name of the animator this UI should control.
 @onready var anim_name_display: Label = $"MarginContainer/VBoxContainer/Anim Picker Box/Anim Name Display"
 @onready var event_line_edit: LineEdit = $"MarginContainer/VBoxContainer/Event Selector Box2/Event Line Edit"
@@ -15,6 +17,9 @@ signal config_changed
 # Emits the name of the new autoplay selection. [AnimPlayerGroup] catches this signal
 # and toggles all of the autoplay selections in response.
 signal autoplay_changed(name: String)
+
+func _ready() -> void:
+	var TITS
 
 ## Returns an [AnimationConfig] Object with the anim_name, event_name, and autoplay bool.
 func get_config() -> AnimationConfig:

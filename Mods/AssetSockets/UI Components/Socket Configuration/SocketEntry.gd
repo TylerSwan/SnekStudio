@@ -84,11 +84,11 @@ func _ready() -> void:
 	scale_vector_widget.value = Vector3.ONE
 	scale_vector_widget.set_block_signals(false)
 	
-	var v_edit: VariantEditor = VARIANT_EDITOR.instantiate()
+	var v_edit: VarEdit = VARIANT_EDITOR.instantiate()
 	v_box_container.add_child(v_edit)
 	v_edit.setup_var_editor(TYPE_FLOAT, 12.34, "Float Test")
 	
-	var v_edit2: VariantEditor = VARIANT_EDITOR.instantiate()
+	var v_edit2: VarEdit = VARIANT_EDITOR.instantiate()
 	v_box_container.add_child(v_edit2)
 	v_edit2.setup_var_editor(TYPE_BOOL, true, "Bool Test")
 
